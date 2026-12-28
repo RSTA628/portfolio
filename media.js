@@ -126,6 +126,22 @@ window.portfolioMedia = {
       "mime": "image/jpeg",
       "bytes": 364092,
       "updatedAt": "2026-10-02T21:34:40.123Z"
+    },
+    "11": {
+      "image": "assets/uploads/projects-12-1794536003429-442b6d79.jpg",
+      "alt": "微信图片_20261112211248_177_4.jpg",
+      "originalName": "微信图片_20261112211248_177_4.jpg",
+      "mime": "image/jpeg",
+      "bytes": 182213,
+      "updatedAt": "2026-11-13T02:13:23.432Z"
+    },
+    "12": {
+      "image": "assets/uploads/projects-13-1794536556258-16ade8ca.jpg",
+      "alt": "微信图片_20261112212053_180_4.jpg",
+      "originalName": "微信图片_20261112212053_180_4.jpg",
+      "mime": "image/jpeg",
+      "bytes": 339053,
+      "updatedAt": "2026-11-13T02:22:36.262Z"
     }
   },
   "brand": {},
@@ -166,6 +182,14 @@ window.portfolioMedia = {
         "mime": "image/png",
         "bytes": 1870845,
         "updatedAt": "2026-09-30T17:31:47.920Z"
+      },
+      "1": {
+        "image": "assets/uploads/gallery-project-cd4f0e6c-a282-4ae6-bc34-b4664e862f6f-01-1794536987999-54b52450.jpg",
+        "alt": "微信图片_20230510171322.jpg",
+        "originalName": "微信图片_20230510171322.jpg",
+        "mime": "image/jpeg",
+        "bytes": 1464720,
+        "updatedAt": "2026-11-13T02:29:48.002Z"
       }
     },
     "project-c942d08d-01db-4a06-991f-f5ed0f4823be": {
@@ -320,6 +344,102 @@ window.portfolioMedia = {
         "mime": "image/jpeg",
         "bytes": 4143313,
         "updatedAt": "2026-10-02T21:32:27.204Z"
+      }
+    },
+    "project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f": {
+      "1": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-01-1794535501256-eb9a3601.jpg",
+        "alt": "cycle-01.png",
+        "originalName": "cycle-01.jpg",
+        "mime": "image/jpeg",
+        "bytes": 316138,
+        "updatedAt": "2026-11-13T02:05:01.258Z"
+      },
+      "3": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-03-1794535343659-00b28402.jpg",
+        "alt": "微信图片_20261112205402_176_4.jpg",
+        "originalName": "微信图片_20261112205402_176_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 176614,
+        "updatedAt": "2026-11-13T02:02:23.663Z"
+      },
+      "4": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-04-1794535364365-7264206a.jpg",
+        "alt": "微信图片_20261112205400_174_4.jpg",
+        "originalName": "微信图片_20261112205400_174_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 230507,
+        "updatedAt": "2026-11-13T02:02:44.367Z"
+      },
+      "5": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-05-1794535380222-d4e08d16.jpg",
+        "alt": "微信图片_20261112205357_171_4.jpg",
+        "originalName": "微信图片_20261112205357_171_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 266397,
+        "updatedAt": "2026-11-13T02:03:00.227Z"
+      },
+      "6": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-06-1794535391689-cb718bfe.jpg",
+        "alt": "微信图片_20261112205358_172_4.jpg",
+        "originalName": "微信图片_20261112205358_172_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 245366,
+        "updatedAt": "2026-11-13T02:03:11.692Z"
+      },
+      "7": {
+        "image": "assets/uploads/gallery-project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f-07-1794535392745-bb1e2891.jpg",
+        "alt": "微信图片_20261112205359_173_4.jpg",
+        "originalName": "微信图片_20261112205359_173_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 100147,
+        "updatedAt": "2026-11-13T02:03:12.747Z"
+      }
+    },
+    "project-54ea3de8-a701-4651-aacf-6063f94449be": {
+      "0": {
+        "image": "assets/uploads/gallery-project-54ea3de8-a701-4651-aacf-6063f94449be-00-1794536605215-1efdbd18.jpg",
+        "alt": "微信图片_20261112212021_179_4.jpg",
+        "originalName": "微信图片_20261112212021_179_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 416704,
+        "updatedAt": "2026-11-13T02:23:25.219Z"
+      },
+      "1": {
+        "image": "assets/uploads/gallery-project-54ea3de8-a701-4651-aacf-6063f94449be-01-1794536618051-241827ef.jpg",
+        "alt": "微信图片_20251231025612_356_60.jpg",
+        "originalName": "微信图片_20251231025612_356_60.jpg",
+        "mime": "image/jpeg",
+        "bytes": 330806,
+        "updatedAt": "2026-11-13T02:23:38.053Z"
+      }
+    },
+    "project-70df7a1e-2b48-45f2-aa4e-f0d4b0c59ceb": {
+      "0": {
+        "image": "assets/uploads/gallery-project-70df7a1e-2b48-45f2-aa4e-f0d4b0c59ceb-00-1794536905500-98770693.jpg",
+        "alt": "DSC00697.JPG",
+        "originalName": "DSC00697.JPG",
+        "mime": "image/jpeg",
+        "bytes": 4161536,
+        "updatedAt": "2026-11-13T02:28:25.507Z"
+      },
+      "1": {
+        "image": "assets/uploads/gallery-project-70df7a1e-2b48-45f2-aa4e-f0d4b0c59ceb-01-1794536904809-bae6f840.jpg",
+        "alt": "微信图片_20221016163154.jpg",
+        "originalName": "微信图片_20221016163154.jpg",
+        "mime": "image/jpeg",
+        "bytes": 5748428,
+        "updatedAt": "2026-11-13T02:28:24.823Z"
+      }
+    },
+    "project-384b9e60-791e-4dbc-85c7-07b7cb7484fb": {
+      "0": {
+        "image": "assets/uploads/gallery-project-384b9e60-791e-4dbc-85c7-07b7cb7484fb-00-1794536949889-7843fdc2.jpg",
+        "alt": "微信图片_20260906234356_32_4.jpg",
+        "originalName": "微信图片_20260906234356_32_4.jpg",
+        "mime": "image/jpeg",
+        "bytes": 178371,
+        "updatedAt": "2026-11-13T02:29:09.892Z"
       }
     }
   }
