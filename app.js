@@ -55,6 +55,8 @@
       for(const [level,id] of Object.entries(grid48.buttonIds(prefix,state,el))){
         const values=styles[id];
         if(values)for(const k of Object.keys(rule)){
+          // Slide numbers already have a progress line. Only explicit pager settings add a frame.
+          if(role==="pager"&&level==="all"&&scope!=="all"&&k==="strokeWidth")continue;
           const value=values[k];
           if(value==null)continue;
           if(k==="fill"||k==="stroke"||k==="ink"){

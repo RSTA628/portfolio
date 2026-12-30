@@ -2008,7 +2008,7 @@ body,
   border-color:transparent !important;
   box-shadow:none !important;
 }
-[data-painted]:not(.filter-button)[aria-pressed="true"] {--ui-weight:2px}
+
 [data-painted]:is(:hover,:focus-visible,[data-ui-hover],.filter-button[aria-pressed="true"]):not([data-ui-normal]) {
   background-color:var(--ui-hover-fill) !important;
   --ui-line:var(--ui-hover-stroke);
