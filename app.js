@@ -991,6 +991,123 @@ function applyMediaOverrides() {
 
   // Use a mask only for the glyphs and stroke. The compositor samples the actual
   // blurred backdrop pixel-by-pixel, including while scrolling or changing slides.
+  // Complete, pre-rendered wordmark and banner artwork from the Windows design.
+  // Never display a stale label after the original text or typography is edited.
+  const artwork = new Image();
+  const artFile = "assets/uploads/portfolio-labels-18060ad800.png";
+  const labels = [
+    ["RS\nTA","K/900/n/192",12,12,89,95,48,11,1.577],
+    ["作品","Y/300/n/20",125,12,120,80,48,11,2.06],
+    ["关于","Y/300/n/20",269,12,120,80,48,11,2.06],
+    ["联系","Y/300/n/20",413,12,120,80,48,11,2.06],
+    ["预计2027年5月毕业","Y/300/n/32",557,12,460,80,48,11,9.15],
+    ["EN","Y/300/n/30",1041,12,88,56,48,11,1.396],
+    ["代表作 / 2021 to --","Y/300/n/25",12,131,446,68,48,11,8.843],
+    ["01 / 05","Y/300/n/60",482,131,189,71,48,11,3.521],
+    ["Mersey Soul","Y/300/i/-40",695,131,531,112,96,22,5.024],
+    ["滨水文化 · SubD · Grasshopper","Y/300/i/50",12,267,748,76,48,11,15.156],
+    ["01","Y/300/n/0",784,267,68,80,48,11,0.941],
+    ["02","Y/300/n/0",876,267,76,80,48,11,1.112],
+    ["03","Y/300/n/0",976,267,76,80,48,11,1.112],
+    ["04","Y/300/n/0",1076,267,77,80,48,11,1.129],
+    ["05","Y/300/n/0",1177,267,76,80,48,11,1.112],
+    ["PART OF ME","Y/300/n/130",12,371,356,64,48,11,7.077],
+    ["部分作品","Y/300/n/-55",392,371,407,110,96,22,3.725],
+    ["方案","Y/300/n/30",823,371,121,80,48,11,2.09],
+    ["模型","Y/300/n/30",968,371,121,80,48,11,2.09],
+    ["创作","Y/300/n/30",1113,371,121,80,48,11,2.09],
+    ["实习","Y/300/n/30",1258,371,121,80,48,11,2.09],
+    ["ABOUT ME","Y/300/n/130",12,505,316,64,48,11,6.246],
+    ["工作方式","Y/300/n/50",352,505,224,80,48,11,4.25],
+    ["线下/远程/混合","Y/300/n/0",600,505,348,92,48,11,6.791],
+    ["能力范围","Y/300/n/50",972,505,224,80,48,11,4.25],
+    ["冉思达","Y/300/n/0",1220,505,166,80,48,11,3],
+    ["02 / 05","Y/300/n/60",12,621,197,71,48,11,3.692],
+    ["Urban Oxygen Bubble","Y/300/i/-40",233,621,932,112,96,22,9.202],
+    ["可持续 · Gis · Grasshopper","Y/300/i/50",12,757,643,76,48,11,12.971],
+    ["03 / 05","Y/300/n/60",679,757,197,71,48,11,3.692],
+    ["The Hearth","Y/300/i/-40",900,757,494,112,96,22,4.644],
+    ["在地 · Gis · Low-tech","Y/300/i/50",12,893,510,76,48,11,10.21],
+    ["04 / 05","Y/300/n/60",546,893,198,71,48,11,3.709],
+    ["L8 5TS Co-Housing","Y/300/i/-40",12,993,818,112,96,22,8.013],
+    ["预制装配· 集合住宅","Y/300/i/50",854,993,456,76,48,11,9.086],
+    ["05 / 05","Y/300/n/60",12,1129,197,71,48,11,3.692],
+    ["Unbaling","Y/300/i/-40",233,1129,402,112,96,22,3.683],
+    ["可持续 · 回收材料 · 生物源材料","Y/300/i/50",659,1129,722,76,48,11,14.613],
+    ["WORKS","Y/300/n/20",12,1265,195,80,48,11,3.614],
+    ["ABOUT","Y/300/n/20",231,1265,188,80,48,11,3.461],
+    ["CONTACT","Y/300/n/20",443,1265,247,80,48,11,4.707],
+    ["Expected graduation: May 2027","Y/300/n/32",714,1265,753,80,48,11,15.257],
+    ["中文","Y/300/n/30",12,1369,121,56,48,11,2.09],
+    ["SELECTED WORKS / 2021 to --","Y/300/n/25",157,1369,718,68,48,11,14.511],
+    ["Waterfront Cultural · SubD · Grasshopper","Y/300/i/50",12,1461,1005,76,48,11,20.515],
+    ["SELECTED WORKS","Y/300/n/-55",12,1561,776,110,96,22,7.567],
+    ["SCHEME","Y/300/n/30",812,1561,219,80,48,11,4.128],
+    ["MODEL","Y/300/n/30",1055,1561,197,80,48,11,3.664],
+    ["ART","Y/300/n/30",1276,1561,115,80,48,11,1.951],
+    ["INTERNSHIP","Y/300/n/30",12,1695,304,80,48,11,5.9],
+    ["WORK MODE","Y/300/n/50",340,1695,344,80,48,11,6.743],
+    ["On-site / Remote / Hybrid","Y/300/n/0",708,1695,590,92,48,11,11.825],
+    ["SKILL SET","Y/300/n/50",12,1811,249,80,48,11,4.766],
+    ["Sida Ran","Y/300/n/0",285,1811,210,80,48,11,3.904],
+    ["Sustainable · Gis · Grasshopper","Y/300/i/50",519,1811,762,76,48,11,15.466],
+    ["Local · Gis · Low-tech","Y/300/i/50",12,1915,534,76,48,11,10.696],
+    ["Prefabricated Module","Y/300/i/50",570,1915,537,76,48,11,10.768]
+  ];
+  function artKey(css) {
+    const family = css.fontFamily.split(",")[0].replace(/["']/g,"");
+    const face = family==="KaiTi"?"K":family==="Microsoft YaHei"?"Y":"";
+    const tracking = Math.round((parseFloat(css.letterSpacing)||0)*1000/parseFloat(css.fontSize));
+    return [face,css.fontWeight,css.fontStyle==="italic"?"i":"n",tracking].join("/");
+  }
+  function lettering(text,css,part){
+    if (!artwork.naturalWidth || !narrow.matches || studio) return;
+    let key=artKey(css);
+    // The badge inherits tracking from its parent, which scales with viewport width.
+    if(part?.id==="availability")key=key.replace(/\/\d+$/,"/32");
+    return labels.find(row=>row[0]===text.trim() && row[1]===key);
+  }
+  function bindLettering(){
+    if (studio || !(CSS.supports("mask-image","url(x)") || CSS.supports("-webkit-mask-image","url(x)"))) return;
+    const targets=$$("#toplineLabel,#heroSlideTitle,#heroSlideMeta,#heroSlideIndex,.slide-indicator span,#workLabel,#workTitle,#aboutLabel,#aboutApproachLabel,#aboutSkillsLabel,#aboutApproach,#projectFilters .filter-button,#footerName");
+    const range=document.createRange();
+    function update(el){
+      el.removeAttribute("data-lettering");
+      const css=getComputedStyle(el), row=lettering(el.textContent,css);
+      if(!row || !el.clientWidth)return;
+      range.selectNodeContents(el);
+      if(range.getClientRects().length!==1)return;
+      const [,,x,y,w,h,em,pad,len]=row;
+      const size=parseFloat(css.fontSize);
+      if(len*size>el.clientWidth+2 && el.id!=="toplineLabel")return;
+      const left=css.textAlign==="center"?"50%":css.textAlign==="right"?"100%":"0%";
+      const offset=left==="50%"?w/2:left==="100%"?w-pad:pad;
+      el.style.setProperty("--art-left","calc("+left+" - "+offset/em+"em)");
+      el.style.setProperty("--art-top",el.matches(".filter-button")?"50%":parseFloat(css.lineHeight)/2+"px");
+      el.style.setProperty("--art-w",w/em+"em");
+      el.style.setProperty("--art-h",h/em+"em");
+      el.style.setProperty("--art-mask",'url("'+artFile+'") '+(-x/em)+'em '+(-y/em)+'em / '+artwork.naturalWidth/em+'em '+artwork.naturalHeight/em+'em no-repeat');
+      el.setAttribute("data-lettering","");
+    }
+    function refresh(){targets.forEach(update)}
+    const observer=new MutationObserver(records=>records.forEach(r=>update(r.target)));
+    for(const el of targets)observer.observe(el,{childList:true});
+    function activate(){
+      if(!narrow.matches){refresh();return}
+      if(artwork.naturalWidth){refresh();return}
+      artwork.onload=()=>{
+        refresh();
+        document.dispatchEvent(new Event("lettering-ready"));
+      };
+      artwork.crossOrigin="anonymous";
+      artwork.src=artFile;
+    }
+    narrow.addEventListener("change",activate);
+    window.addEventListener("resize",refresh,{passive:true});
+    activate();
+  }
+
+
   function bindNavInk(){
     if(!CSS.supports("backdrop-filter","invert(1)")&&!CSS.supports("-webkit-backdrop-filter","invert(1)"))return;
     if(!CSS.supports("mask-image","linear-gradient(black,black)")&&!CSS.supports("-webkit-mask-image","linear-gradient(black,black)"))return;
@@ -1011,12 +1128,21 @@ function applyMediaOverrides() {
       const css=getComputedStyle(el),radius=parseFloat(css.borderTopLeftRadius);
       const scale=Math.min(4,Math.max(2,Math.ceil(devicePixelRatio)));
       const width=r.width+2*pad,height=r.height+2*pad;
+      const pictures=[];
       const runs=[],walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
       const range=document.createRange();
       while(walker.nextNode()){
         const node=walker.currentNode,part=node.parentElement;
         if(!node.length||!node.data.trim())continue;
         const font=getComputedStyle(part);
+        const picture=lettering(node.data,font,part);
+        if(picture){
+          range.selectNodeContents(node);
+          const rect=range.getBoundingClientRect();
+          const centered=part===el;
+          pictures.push([picture,parseFloat(font.fontSize),centered?r.width/2:rect.left-r.left+rect.width/2,centered?r.height/2:rect.top-r.top+rect.height/2]);
+          continue;
+        }
         const face=[font.fontStyle,font.fontWeight,font.fontSize,font.fontFamily].join(" ");
         const spacing=font.letterSpacing==="normal"?"0px":font.letterSpacing;
         // The arrow moves on hover. Keep the mask at its resting position.
@@ -1036,7 +1162,7 @@ function applyMediaOverrides() {
       }
       // The wordmark has no separate hover treatment unless the editor sets one.
       const continuous=el.dataset.ui==="brand"&&!Object.keys(grid48.buttonRule(styles,prefix,"hover",el).source).length;
-      const key=JSON.stringify([width,height,scale,radius,rule.strokeAlpha,rule.strokeWidth,continuous,runs]);
+      const key=JSON.stringify([width,height,scale,radius,rule.strokeAlpha,rule.strokeWidth,continuous,runs,pictures]);
       if(!force&&key===cache.get(el))return;
       canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
       ctx.scale(canvas.width/width,canvas.height/height);
@@ -1050,6 +1176,11 @@ function applyMediaOverrides() {
         if(ctx.roundRect)ctx.roundRect(...box,Math.max(0,radius-w/2));
         else ctx.rect(...box);
         ctx.stroke();ctx.globalAlpha=1;
+      }
+      for(const [[,,sx,sy,sw,sh,em],size,x,y] of pictures){
+        const w=sw*size/em,h=sh*size/em;
+        ctx.imageSmoothingQuality="high";
+        ctx.drawImage(artwork,sx,sy,sw,sh,x-w/2,y-h/2,w,h);
       }
       for(const [text,face,spacing,x,mid,length] of runs){
         ctx.font=face;ctx.letterSpacing=spacing;
@@ -1078,6 +1209,7 @@ function applyMediaOverrides() {
     }
     window.addEventListener("resize",schedule,{passive:true});
     document.addEventListener("studio-position",schedule);
+    document.addEventListener("lettering-ready",schedule);
     document.fonts.ready.then(()=>buttons.forEach(el=>draw(el,true)));
     schedule();
   }
@@ -1461,6 +1593,7 @@ function applyMediaOverrides() {
     narrow.addEventListener("change",stylePage);
     const align=alignPage();
     bindNavInk();
+    bindLettering();
     if (studio) studio.ready(document, stylePage, align);
     requestAnimationFrame(() => document.body.classList.remove("is-loading"));
   }

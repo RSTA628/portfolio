@@ -2282,3 +2282,23 @@ body,
   .site-footer{display:flex;justify-content:space-between;gap:8px;padding:calc(2 * var(--gy)) var(--edge) 90px}
 }
 
+/* Keep the original selectable text and its layout. Use the original label
+   artwork only for matching, single-line mobile captions. */
+@media (max-width:760px) {
+  html {-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  [data-lettering] {position:relative;-webkit-text-fill-color:transparent}
+  [data-lettering]::after {
+    content:"";
+    pointer-events:none;
+    position:absolute;
+    left:var(--art-left);
+    top:var(--art-top);
+    transform:translateY(-50%);
+    width:var(--art-w);
+    height:var(--art-h);
+    background-color:currentColor;
+    -webkit-mask:var(--art-mask);
+    mask:var(--art-mask);
+  }
+}
+
