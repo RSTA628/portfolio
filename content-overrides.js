@@ -241,7 +241,7 @@ window.contentOverrides = {
     {
       "id": "project-818a0bcf-e82b-4f82-8e8b-2ccfe2961ec2",
       "number": "01",
-      "title": "China Southwest Architectural Design and Research Institute Co., Ltd.(CSWADI)",
+      "title": "中国建筑西南设计研究院有限公司",
       "summary": "请填写项目说明。",
       "category": "实习",
       "layout": {
@@ -753,7 +753,7 @@ window.contentOverrides = {
     "pc:box:brandMark": {
       "w": "37.5",
       "x": "0",
-      "y": "-10",
+      "y": "-9",
       "h": "37.5"
     },
     "pc:role:navLink": {
@@ -833,6 +833,181 @@ window.contentOverrides = {
       "y": "0",
       "w": "1",
       "h": "1"
+    },
+    "phone:box:ui/languageButton": {
+      "w": "44",
+      "x": "-0.9",
+      "y": "0",
+      "h": "29.3",
+      "heroEdge": "right"
+    },
+    "phone:box:availability": {
+      "w": "124.7",
+      "x": "-7.3",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:ui:normal:all": {
+      "strokeWidth": "0.5"
+    },
+    "phone:item:availability": {
+      "fontSize": "10px"
+    },
+    "phone:item:ui/languageButton": {
+      "fontSize": "10px"
+    },
+    "phone:item:brandMark": {
+      "fontSize": "13px",
+      "lineHeight": "0.9",
+      "letterSpacing": "2.5px",
+      "fontFamily": "KaiTi, serif",
+      "fontWeight": "900"
+    },
+    "phone:ui:normal:item:brandMark": {
+      "strokeWidth": "0"
+    },
+    "phone:box:brandMark": {
+      "w": "29.3",
+      "x": "0",
+      "y": "3.6",
+      "h": "25.7"
+    },
+    "phone:box:ui/button/navWorkLabel": {
+      "w": "66",
+      "h": "29.3",
+      "x": "116.5",
+      "y": "0"
+    },
+    "phone:box:ui/button/navAboutLabel": {
+      "w": "63.8",
+      "x": "57.8",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:box:ui/button/navContactLabel": {
+      "w": "65.9",
+      "x": "-0.8",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:box:filter/方案": {
+      "w": "58.7",
+      "x": "0",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:box:filter/模型": {
+      "w": "66",
+      "x": "-16.8",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:box:filter/创作": {
+      "w": "66",
+      "x": "-22",
+      "y": "0",
+      "h": "29.3"
+    },
+    "phone:box:filter/实习": {
+      "w": "63.8",
+      "h": "29.3",
+      "x": "-29.3",
+      "y": "-0.6"
+    },
+    "phone:item:aboutLead": {
+      "fontSize": "10px"
+    },
+    "phone:box:aboutLead": {
+      "w": "293.3",
+      "x": "22",
+      "y": "0"
+    },
+    "phone:item:contactEmail": {
+      "fontSize": "11px"
+    },
+    "phone:box:contactEmail": {
+      "x": "176",
+      "y": "0.4"
+    },
+    "phone:box:contactText": {
+      "x": "0",
+      "y": "80.7"
+    },
+    "phone:item:aboutApproachLabel": {
+      "fontSize": "9px"
+    },
+    "phone:item:aboutApproach": {
+      "fontSize": "10px"
+    },
+    "phone:item:aboutSkillsLabel": {
+      "fontSize": "9px"
+    },
+    "phone:box:aboutSkillsLabel": {
+      "x": "0",
+      "y": "-7.3"
+    },
+    "phone:item:skill/0": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/3": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/6": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/9": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/12": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/13": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/10": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/7": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/4": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/1": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/2": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/5": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/8": {
+      "fontSize": "10px"
+    },
+    "phone:item:skill/11": {
+      "fontSize": "10px"
+    },
+    "phone:item:ui/resumeButton": {
+      "fontSize": "10px"
+    },
+    "phone:ui:normal:item:resumeTrigger": {
+      "fill": "#ffffff"
+    },
+    "phone:box:ui/resumeButton": {
+      "w": "88",
+      "x": "0",
+      "y": "-14.7",
+      "h": "29.3"
+    },
+    "phone:role:projectTitle": {
+      "fontSize": "10px"
+    },
+    "phone:role:projectTags": {
+      "fontSize": "10px"
+    },
+    "phone:box:cardCaption": {
+      "y": "2"
     }
   }
 };
