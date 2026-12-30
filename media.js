@@ -36,6 +36,14 @@ window.portfolioMedia = {
       "mime": "image/jpeg",
       "bytes": 2100295,
       "updatedAt": "2026-09-29T22:17:25.819Z"
+    },
+    "4": {
+      "image": "assets/uploads/hero-05-1798598505939-7e9e624f.jpg",
+      "alt": "1.3.jpg",
+      "originalName": "1.3.jpg",
+      "mime": "image/jpeg",
+      "bytes": 9381250,
+      "updatedAt": "2026-12-30T02:41:45.953Z"
     }
   },
   "projects": {
@@ -142,6 +150,14 @@ window.portfolioMedia = {
       "mime": "image/jpeg",
       "bytes": 339053,
       "updatedAt": "2026-11-13T02:22:36.262Z"
+    },
+    "13": {
+      "image": "assets/uploads/projects-14-1798600651637-ce4c853a.jpg",
+      "alt": "3.1.jpg",
+      "originalName": "3.1.jpg",
+      "mime": "image/jpeg",
+      "bytes": 12249834,
+      "updatedAt": "2026-12-30T03:17:31.644Z"
     }
   },
   "brand": {},

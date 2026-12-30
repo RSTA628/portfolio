@@ -1,6 +1,176 @@
 (() => {
   "use strict";
 
+  // The local server stores 24-column integer coordinates. Keep the extra half
+  // steps separately so existing layouts and older local servers stay compatible.
+  const grid48 = window.portfolioGrid = {
+    // Shared by the site, live canvas and inspector. Resolve each property independently.
+    siteType(appearance, styles, prefix) {
+      const basic=appearance?.moduleStyles?.basic;
+      const defaults={
+        fontFamily:basic?.fontFamily||appearance?.fontFamily||'"Microsoft YaHei", "PingFang SC", sans-serif',
+        fontWeight:String(basic?.textWeight||appearance?.bodyFontWeight||300)
+      };
+      const current=styles[prefix+"site"];
+      return {fontFamily:current?.fontFamily||defaults.fontFamily,fontWeight:current?.fontWeight||defaults.fontWeight};
+    },
+    // Resolve paint independently from typography and geometry, one property at a time.
+    buttonIds(prefix,state,el) {
+      const base=prefix+"ui:"+state+":";
+      return {all:base+"all",role:base+"role:"+el.dataset.ui,item:base+"item:"+el.dataset.uiKey};
+    },
+    buttonRule(styles,prefix,state,el,scope="item") {
+      const hover=state==="hover", role=el.dataset.ui;
+      const root=el.ownerDocument.documentElement.style;
+      const color=(name,fallback)=>root.getPropertyValue(name).trim()||fallback;
+      const rule={fill:"#ffffff",fillAlpha:0,stroke:"#000000",strokeAlpha:100,strokeWidth:0};
+      if(!hover&&["nav","status","language"].includes(role))rule.autoInk=1;
+      if(["nav","status","language","filter"].includes(role)){
+        Object.assign(rule,{strokeWidth:1});
+        if(hover)Object.assign(rule,{fill:"#666666",fillAlpha:100,stroke:"#666666"});
+      }else if(role==="social"){
+        const invert=hover&&el.hasAttribute("data-social");
+        Object.assign(rule,{fillAlpha:invert?100:0,stroke:"#ffffff",strokeWidth:1,strokeAlpha:hover?100:40});
+      }else if(role==="resume"){
+        rule.fill=hover?color("--button-surface-hover-bg","#d0d0cc"):color("--button-surface-bg","#f9f9f7");
+        rule.fillAlpha=100;
+      }else if(role==="brand"){
+        rule.fill=color("--brand-bg","#f9f9f7");
+        if(el.classList.contains("has-image"))rule.fillAlpha=100;
+        else if(!hover)rule.autoInk=1;
+      }else if(role==="close"){
+        rule.fill=hover?"#ffffff":"#f9f9f7";rule.fillAlpha=hover?100:92;
+      }
+      if(hover){
+        // Resting text uses the typography rules. Only hover ink belongs to button paint.
+        rule.ink=({
+          social:el.hasAttribute("data-social")?"#000000":"#ffffff",
+          resume:color("--button-surface-hover-text","#191919"),
+          brand:color("--brand-text","#191919"),
+          close:"#171717",back:color("--ink","#191919"),
+          mail:color("--button-primary-hover-text","#ffffff")
+        })[role]||"#ffffff";
+      }
+      const source={};
+      for(const [level,id] of Object.entries(grid48.buttonIds(prefix,state,el))){
+        const values=styles[id];
+        if(values)for(const k of Object.keys(rule)){
+          const value=values[k];
+          if(value==null)continue;
+          if(k==="fill"||k==="stroke"||k==="ink"){
+            if(!/^#[a-f0-9]{6}$/i.test(value))continue;
+            rule[k]=value;
+          }else{
+            if(!Number.isFinite(+value))continue;
+            rule[k]=Math.min(k==="strokeWidth"?16:100,Math.max(0,+value));
+          }
+          source[k]=level;
+        }
+        if(scope===level)break;
+      }
+      return {rule,source};
+    },
+    buttonInk(hex,alpha) {
+      return hex+Math.round(alpha*255/100).toString(16).padStart(2,"0");
+    },
+    textRules(styles,prefix,section,role,key) {
+      const rule={},source={};
+      for(const [level,name] of [["section",section],["role",role],["item",key]]){
+        if(!name)continue;
+        for(const device of ["",prefix]){
+          const id=device+level+":"+name;
+          const values=styles[id];
+          if(!values)continue;
+          Object.assign(rule,values);
+          for(const prop of Object.keys(values))source[prop]=id;
+        }
+      }
+      const box=prefix+"box:"+grid48.frameKey(key);
+      if(styles[box]?.fontSize){
+        rule.fontSize=styles[box].fontSize;
+        source.fontSize=box;
+      }
+      return {rule,source};
+    },
+    // Keep both captions in the persisted text map, including on older local servers.
+    resumeLabel(strings,language) {
+      const english=language==="en",field=english?"textResumeButton":"textResumeButtonZh";
+      return {field,value:strings?.[field]?.trim() || (english?"Resume ↗":"查看简历 ↗")};
+    },
+    contactLimits(phone) {
+      const width=phone?390:1440;
+      return {w:[phone?270:720,width],h:[phone?280:320,2400],
+        x:[-width/2,width/2],y:[phone?-60:-120,800],zoom:[50,250]};
+    },
+    heroLimits(phone) {
+      const width = phone ? 390 : 1440;
+      return {w:[phone ? 270 : 720, width], h:[phone ? 300 : 320, 2400], x:[-width/2,width/2], y:[phone?-66:-120,800], zoom:[100,250]};
+    },
+    pitch(w) {
+      const x=(w+8)/48;
+      return {x, y:(Math.max(20,Math.round(2*x-8))+8)/2};
+    },
+    get(project, styles) {
+      const l=project.layout, extra=styles["pc:grid/"+project.id]||{};
+      const bit=k=>Number(extra[k])===1?1:0;
+      return {col:2*l.col-1+bit("x"),row:2*l.row-1+bit("y"),
+        colSpan:2*l.colSpan+bit("w"),rowSpan:2*l.rowSpan+bit("h")};
+    },
+    put(project, styles, l) {
+      project.layout={col:Math.ceil(l.col/2),row:Math.ceil(l.row/2),
+        colSpan:Math.floor(l.colSpan/2),rowSpan:Math.floor(l.rowSpan/2)};
+      const key="pc:grid/"+project.id;
+      const extra={x:(l.col-1)%2,y:(l.row-1)%2,w:l.colSpan%2,h:l.rowSpan%2};
+      if(Object.values(extra).some(Boolean))styles[key]=extra;
+      else delete styles[key];
+    },
+    // Only frame geometry belongs to the carousel. Content and item styles keep the slide ID.
+    frameKey(key) {
+      const caption=/^project\/[^/]+\/(title|tags)$/.exec(key);
+      if(caption)return "cardCaption/"+caption[1];
+      const match=/^slide\/[^/]+\/(title|meta)$/.exec(key);
+      return match ? "heroCaption/"+match[1] : key;
+    },
+    shareCaptions(styles, slides) {
+      for(const device of ["pc:", "phone:"]){
+        // Old corner drags saved a proportional size over the actual language type setting.
+        // Explicit typography lives under item/role, not the frame.
+        const language=styles[device+"box:ui/languageButton"];
+        if(language)delete language.fontSize;
+        for(const field of ["title","meta"]){
+          const shared=device+"box:heroCaption/"+field;
+          for(const slide of slides||[]){
+            const old=device+"box:slide/"+slide.id+"/"+field;
+            if(!styles[old])continue;
+            // On first load use the first saved frame in carousel order.
+            styles[shared]??=styles[old];
+            delete styles[old];
+          }
+        }
+      }
+      return styles;
+    },
+    read(c) {
+      const s=c.enText?.static||{};
+      const keys=Object.keys(s).filter(k=>/^__studio_\d+$/.test(k)).sort();
+      const styles=c.visualStyles||JSON.parse(keys.map(k=>s[k]).join("")||"{}");
+      keys.forEach(k=>delete s[k]);delete c.visualStyles;
+      return grid48.shareCaptions(styles,c.heroSlides);
+    },
+    pack(content,styles,revision) {
+      const result=structuredClone(content);
+      if(!Object.keys(styles).length)return result;
+      if(revision)result.visualStyles=styles;
+      else{
+        const chunks=JSON.stringify(styles).match(/[\s\S]{1,3500}/gu)||[];
+        if(chunks.length+Object.keys(result.enText.static).length>200)throw Error("样式数量超出旧服务容量，请重启本地后台。");
+        chunks.forEach((part,i)=>result.enText.static["__studio_"+String(i).padStart(4,"0")]=part);
+      }
+      return result;
+    }
+  };
+  if(document.currentScript?.hasAttribute("data-grid-only"))return;
+  const studio = window.portfolioStudio;
   const data = window.siteData;
   if (!data) {
     console.error("未找到 window.siteData，请检查 content.js 是否在 app.js 之前加载。");
@@ -40,9 +210,9 @@
 
     if (item.image) {
       const image = document.createElement("img");
-      image.src = item.image;
-      image.alt = item.alt || item.title || "";
       image.loading = eager ? "eager" : "lazy";
+      image.alt = item.alt || item.title || "";
+      image.src = item.image;
       image.decoding = "async";
       media.appendChild(image);
       media.classList.add("has-image");
@@ -65,16 +235,7 @@ function applyAppearanceOverrides() {
   const rootStyle = document.documentElement.style;
   const colorPattern = /^#[0-9a-f]{6}$/i;
 
-  if (typeof appearance.fontFamily === "string" && appearance.fontFamily.trim()) {
-    rootStyle.setProperty("--sans", appearance.fontFamily.trim());
-  }
-  if ([300, 400, 500, 600, 700].includes(Number(appearance.bodyFontWeight))) {
-    rootStyle.setProperty("--body-font-weight", String(Number(appearance.bodyFontWeight)));
-  }
   rootStyle.setProperty("--body-font-style", appearance.bodyFontStyle === "italic" ? "italic" : "normal");
-  if ([300, 400, 500, 600, 700].includes(Number(appearance.headingFontWeight))) {
-    rootStyle.setProperty("--heading-font-weight", String(Number(appearance.headingFontWeight)));
-  }
   rootStyle.setProperty("--heading-font-style", appearance.headingFontStyle === "italic" ? "italic" : "normal");
   if (Number.isFinite(Number(appearance.fontSize))) {
     const size = Math.min(24, Math.max(12, Number(appearance.fontSize)));
@@ -103,18 +264,9 @@ function applyAppearanceOverrides() {
   heroColors.forEach(([key, variable]) => { if (colorPattern.test(appearance[key] || "")) rootStyle.setProperty(variable, appearance[key]); });
   if (colorPattern.test(appearance.contactBackgroundColor || "")) rootStyle.setProperty("--contact-background", appearance.contactBackgroundColor);
   if (Number.isFinite(Number(appearance.contactEmailSize))) rootStyle.setProperty("--contact-email-size", Math.min(48, Math.max(12, Number(appearance.contactEmailSize))) + "px");
-  const moduleHeadingStyles = [
-    ["heroHeadingWeight", "--hero-heading-weight"], ["heroHeadingStyle", "--hero-heading-style"],
-    ["carouselHeadingWeight", "--carousel-heading-weight"], ["carouselHeadingStyle", "--carousel-heading-style"],
-    ["projectHeadingWeight", "--project-heading-weight"], ["projectHeadingStyle", "--project-heading-style"],
-    ["aboutHeadingWeight", "--about-heading-weight"], ["aboutHeadingStyle", "--about-heading-style"],
-    ["contactHeadingWeight", "--contact-heading-weight"], ["contactHeadingStyle", "--contact-heading-style"]
-  ];
-  moduleHeadingStyles.forEach(([key, variable]) => {
-    const value = appearance[key];
-    if (key.endsWith("Weight") && [300, 400, 500, 600, 700].includes(Number(value))) rootStyle.setProperty(variable, String(Number(value)));
-    if (key.endsWith("Style")) rootStyle.setProperty(variable, value === "italic" ? "italic" : "normal");
-  });
+  for(const name of ["hero","carousel","project","about","contact"]){
+    rootStyle.setProperty("--"+name+"-heading-style",appearance[name+"HeadingStyle"]==="italic"?"italic":"normal");
+  }
   const moduleScales = [
     ["carouselHeadingScale", "--carousel-heading-scale"],
     ["projectHeadingScale", "--project-heading-scale"],
@@ -153,7 +305,6 @@ function applyAppearanceOverrides() {
   if (Number.isFinite(Number(appearance.languageWidth))) rootStyle.setProperty("--language-width", Math.min(160, Math.max(40, Number(appearance.languageWidth))) + "px");
   if (Number.isFinite(Number(appearance.languageHeight))) rootStyle.setProperty("--language-height", Math.min(80, Math.max(28, Number(appearance.languageHeight))) + "px");
   if (Number.isFinite(Number(appearance.languageRadius))) rootStyle.setProperty("--language-radius", Math.min(999, Math.max(0, Number(appearance.languageRadius))) + "px");
-  rootStyle.setProperty("--language-weight", appearance.languageBold === true ? "700" : "400");
 
   if (colorPattern.test(appearance.brandBackgroundColor || "")) rootStyle.setProperty("--brand-bg", appearance.brandBackgroundColor);
   if (colorPattern.test(appearance.brandTextColor || "")) rootStyle.setProperty("--brand-text", appearance.brandTextColor);
@@ -167,21 +318,16 @@ function applyAppearanceOverrides() {
   Object.entries(modulePrefixes).forEach(([sourceKey, prefix]) => {
     const style = moduleStyles[sourceKey];
     if (!style) return;
-    if (style.fontFamily) rootStyle.setProperty("--" + prefix + "-font", style.fontFamily);
     if (Number.isFinite(Number(style.titleScale))) rootStyle.setProperty("--" + prefix + "-title-scale", String(Math.min(200, Math.max(40, Number(style.titleScale))) / 100));
-    if (Number.isFinite(Number(style.titleWeight))) rootStyle.setProperty("--" + prefix + "-title-weight", String(Number(style.titleWeight)));
     rootStyle.setProperty("--" + prefix + "-title-style", style.titleStyle === "italic" ? "italic" : "normal");
     if (/^#[0-9a-f]{6}$/i.test(style.titleColor || "")) rootStyle.setProperty("--" + prefix + "-title-color", style.titleColor);
     if (Number.isFinite(Number(style.textSize))) rootStyle.setProperty("--" + prefix + "-text-size", Math.min(32, Math.max(8, Number(style.textSize))) + "px");
-    if (Number.isFinite(Number(style.textWeight))) rootStyle.setProperty("--" + prefix + "-text-weight", String(Number(style.textWeight)));
     rootStyle.setProperty("--" + prefix + "-text-style", style.textStyle === "italic" ? "italic" : "normal");
     if (/^#[0-9a-f]{6}$/i.test(style.textColor || "")) rootStyle.setProperty("--" + prefix + "-text-color", style.textColor);
     ["label", "subheading", "lead", "approach", "dialogTitle", "dialogBody"].forEach((part) => {
       const cssPart = part === "dialogTitle" ? "title" : part === "dialogBody" ? "body" : part;
       const size = Number(style[part + "Size"]);
       if (Number.isFinite(size)) rootStyle.setProperty("--" + prefix + "-" + cssPart + "-size", Math.min(32, Math.max(8, size)) + "px");
-      const weight = Number(style[part + "Weight"]);
-      if (Number.isFinite(weight)) rootStyle.setProperty("--" + prefix + "-" + cssPart + "-weight", String(weight));
       rootStyle.setProperty("--" + prefix + "-" + cssPart + "-style", style[part + "Style"] === "italic" ? "italic" : "normal");
       if (/^#[0-9a-f]{6}$/i.test(style[part + "Color"] || "")) rootStyle.setProperty("--" + prefix + "-" + cssPart + "-color", style[part + "Color"]);
     });
@@ -189,9 +335,7 @@ function applyAppearanceOverrides() {
 
   const basic = moduleStyles.basic;
   if (basic) {
-    if (basic.fontFamily) rootStyle.setProperty("--sans", basic.fontFamily);
     if (Number.isFinite(Number(basic.textSize))) rootStyle.setProperty("--base-font-size", Math.min(32, Math.max(8, Number(basic.textSize))) + "px");
-    if (Number.isFinite(Number(basic.textWeight))) rootStyle.setProperty("--body-font-weight", String(Number(basic.textWeight)));
     rootStyle.setProperty("--body-font-style", basic.textStyle === "italic" ? "italic" : "normal");
     if (/^#[0-9a-f]{6}$/i.test(basic.textColor || "")) rootStyle.setProperty("--ink", basic.textColor);
   }
@@ -226,9 +370,11 @@ function applyContentOverrides() {
 }
 
 function getPortfolioLanguage() {
+  if (studio) return studio.language;
   try { return localStorage.getItem("portfolio-language") === "en" ? "en" : "zh"; } catch (error) { return "zh"; }
 }
 function setPortfolioLanguage(language) {
+  if (studio) return studio.switchLanguage(language);
   try { localStorage.setItem("portfolio-language", language === "en" ? "en" : "zh"); } catch (error) {}
   window.location.reload();
 }
@@ -310,6 +456,17 @@ function applyEnglishContent() {
   const socialText = en.socials && typeof en.socials === "object" ? en.socials : {};
   data.socials = (data.socials || []).map((social, index) => ({ ...social, label: socialText[String(index)] || social.label }));
   document.documentElement.lang = "en";
+  setText(".skip-link", "Skip to main content");
+  setText(".site-footer a", "Back to top ↑");
+  const labels = {
+    ".topbar": "Main navigation", "#brandMark": "Home", ".nav-pills": "Page navigation",
+    "#languageToggle": "切换到中文", "#heroIndicators": "Choose a slide",
+    "#projectFilters": "Filter projects", "#contact": "Contact", "#socialLinks": "Social links",
+    "[data-close-dialog]": "Close project", "#resumeDialog": "Resume", "[data-close-resume]": "Close resume"
+  };
+  for (const [selector, label] of Object.entries(labels)) {
+    $(selector)?.setAttribute("aria-label", label);
+  }
 }
 
 function applyMediaOverrides() {
@@ -336,29 +493,55 @@ function applyMediaOverrides() {
   }
 
   function renderContactBackground() {
-    const panel = $(".contact-panel");
-    if (!panel) return;
-    const record = data.contactBackgroundImage;
-    if (record?.image) {
-      panel.style.backgroundImage = `linear-gradient(180deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.42)), url("${record.image}")`;
-      panel.style.backgroundSize = "cover";
-      panel.style.backgroundPosition = "center";
-      panel.style.backgroundRepeat = "no-repeat";
-    } else {
-      panel.style.backgroundImage = "";
-      panel.style.backgroundSize = "";
-      panel.style.backgroundPosition = "";
-      panel.style.backgroundRepeat = "";
-    }
+    const panel = $(".contact-panel"), record = data.contactBackgroundImage;
+    if (!panel || !record?.image) return;
+    const photo = document.createElement("img");
+    photo.className = "contact-photo";
+    photo.alt = "";
+    photo.draggable = false;
+    photo.src = record.image;
+    panel.prepend(photo);
+  }
+
+  function styleContact() {
+    const section = $("#contact"), panel = $(".contact-panel");
+    if (!section || !panel) return;
+    const styles = visualStyles(), prefix = deviceKey()+"box:";
+    const frame = styles[prefix+"contactFrame"] || {};
+    const image = styles[prefix+"contactImage"] || {};
+    const limits = grid48.contactLimits(narrow.matches);
+    const clamp = (v,[min,max],fallback=0) => Math.min(max,Math.max(min,Number.isFinite(+v)?+v:fallback));
+    const unit = limits.w[1];
+    section.style.setProperty("--contact-side",frame.w ? (1-clamp(frame.w,limits.w)/unit)*50+"%" : "");
+    section.style.setProperty("--contact-x",frame.x ? clamp(frame.x,limits.x)*100/unit+"vw" : "");
+    section.style.setProperty("--contact-y",frame.y ? clamp(frame.y,limits.y)*100/unit+"vw" : "");
+    section.toggleAttribute("data-width",Boolean(frame.w));
+    panel.style.minHeight = frame.h ? clamp(frame.h,limits.h)+"px" : "";
+    const photo = $(".contact-photo",panel);
+    if (!photo) return;
+    photo.style.setProperty("--zoom",clamp(image.w,limits.zoom,100)+"%");
+    photo.style.setProperty("--focus-x",clamp(image.x,[0,100],50)+"%");
+    photo.style.setProperty("--focus-y",clamp(image.y,[0,100],50)+"%");
+    photo.style.objectFit = image.h==="contain" ? "contain" : "cover";
   }
 
   function renderResume() {
-    const button = $("#resumeTrigger");
+    let button = $("#resumeTrigger");
+    // A native button consumes Space even when contenteditable. Only the editing
+    // canvas uses a text container. Preview and the public page keep the button.
+    if (studio?.editing && button) {
+      const label = document.createElement("div");
+      label.id = button.id;
+      label.className = button.className;
+      label.style.textAlign = "center";
+      button.replaceWith(label);
+      button = label;
+    }
     const image = $("#resumeImage");
     const record = getPortfolioLanguage() === "en" ? data.resumeEnImage : data.resumeZhImage;
     if (button) {
       button.hidden = !record?.image;
-      button.textContent = getPortfolioLanguage() === "en" ? "Resume ↗" : "查看简历 ↗";
+      button.textContent = grid48.resumeLabel(data.enText?.static,getPortfolioLanguage()).value;
     }
     if (image && record?.image) {
       image.src = record.image;
@@ -396,7 +579,7 @@ function applyMediaOverrides() {
     setText("#yearLabel", data.topline?.year || "2021 to --");
 
     setText("#contactLabel", data.contact?.label || "CONTACT / 04");
-    setText("#contactText", data.contact?.text);
+    setText("#contactText", data.contact?.text?.trimStart());
     const email = data.contact?.email || "hello@example.com";
     setText("#contactEmail", email);
     setHref($("#contactLink"), `mailto:${email}`);
@@ -411,6 +594,7 @@ function applyMediaOverrides() {
     let current = 0;
     let timer = null;
     let hasInitialized = false;
+    const caption = $(".showcase-caption"), captions = [];
     const slideNodes = [];
     const indicatorNodes = [];
     const cleanupTimers = new WeakMap();
@@ -423,6 +607,18 @@ function applyMediaOverrides() {
     document.addEventListener("motionchange", handleMotionChange);
 
     slides.forEach((slide, index) => {
+      const fields = {};
+      captions.push(fields);
+      // Share grid tracks so a wrapped title never moves the next slide's text.
+      for(const field of ["title","meta"]){
+        const measure=document.createElement("span");
+        measure.className="showcase-"+field;
+        measure.setAttribute("aria-hidden","true");
+        measure.dataset.measure="slide/"+slide.id+"/"+field;
+        measure.dataset.caption=field==="title" ? slide.title||"" : [slide.label,slide.meta].filter(Boolean).join(" · ");
+        fields[field]=measure;
+        caption.append(measure);
+      }
       const node = buildMedia(slide, "hero-slide", index === 0);
       node.dataset.coverStyle = String(slide.coverStyle || ((index % 4) + 1));
       slidesRoot.appendChild(node);
@@ -431,11 +627,11 @@ function applyMediaOverrides() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "slide-indicator";
-      button.setAttribute("aria-label", `查看首屏作品 ${index + 1}：${slide.title || "未命名"}`);
+      button.setAttribute("aria-label", document.documentElement.lang === "en" ? `Show slide ${index + 1}: ${slide.title || "Untitled"}` : `查看首屏作品 ${index + 1}：${slide.title || "未命名"}`);
       button.innerHTML = `<span>0${index + 1}</span><i></i>`;
       button.addEventListener("click", () => {
         setActive(index);
-        restartAutoplay();
+        startAutoplay();
       });
       indicatorsRoot.appendChild(button);
       indicatorNodes.push(button);
@@ -473,8 +669,11 @@ function applyMediaOverrides() {
         node.setAttribute("aria-pressed", String(nodeIndex === current));
       });
       setText("#heroSlideIndex", `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`);
-      setText("#heroSlideTitle", slide.title);
-      setText("#heroSlideMeta", [slide.label, slide.meta].filter(Boolean).join(" · "));
+      $("#heroSlideTitle").dataset.slide = slide.id;
+      // The editor updates these values immediately, including unsaved text edits.
+      setText("#heroSlideTitle", captions[current].title.dataset.caption);
+      setText("#heroSlideMeta", captions[current].meta.dataset.caption);
+      styleSlide(slide.id);
     }
 
     function stopAutoplay() {
@@ -484,15 +683,11 @@ function applyMediaOverrides() {
 
     function startAutoplay() {
       stopAutoplay();
-      if (reduceMotion || document.hidden || slides.length < 2) return;
+      if (studio?.editing || reduceMotion || document.hidden || slides.length < 2) return;
       timer = window.setInterval(() => setActive(current + 1), 3000);
     }
 
-    function restartAutoplay() {
-      startAutoplay();
-    }
-
-        document.addEventListener("visibilitychange", startAutoplay);
+    document.addEventListener("visibilitychange", startAutoplay);
 
     setActive(0);
     startAutoplay();
@@ -505,39 +700,44 @@ function applyMediaOverrides() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "project-card";
+    card.dataset.project = project.id;
     card.dataset.category = project.category || "未分类";
     card.dataset.layout = String((index % 4) + 1);
-    card.setAttribute("aria-label", `查看项目：${project.title}`);
+    card.setAttribute("aria-label", document.documentElement.lang === "en" ? `View project: ${project.title}` : `查看项目：${project.title}`);
 
     const media = buildMedia(project, "project-card__media");
     media.setAttribute("aria-hidden", "true");
 
+    // Keep mobile covers on whole grid rows while preserving each image’s proportions.
+    const cover=media.querySelector("img");
+    if(cover){
+      const sizeCover=()=>{
+        if(!cover.naturalWidth)return;
+        const grid=$("#projectGrid"),x=grid48.pitch(grid.clientWidth).x;
+        const ratio=Math.min(1.38,Math.max(.65,cover.naturalHeight/cover.naturalWidth));
+        const rows=Math.round(grid.clientWidth*ratio/x);
+        media.style.setProperty("--mobile-photo",(x*rows)+"px");
+      };
+      cover.addEventListener("load",sizeCover);
+      window.addEventListener("resize",sizeCover,{passive:true});
+      if(cover.complete)sizeCover();
+    }
     const overlay = document.createElement("div");
     overlay.className = "project-card__overlay";
 
-    const overlayTop = document.createElement("div");
-    overlayTop.className = "project-card__overlay-top";
     const number = document.createElement("span");
+    number.className = "project-card__number";
     number.textContent = project.number || String(index + 1).padStart(2, "0");
-    const arrow = document.createElement("span");
-    arrow.textContent = "↗";
-    overlayTop.append(number, arrow);
-
-    const overlayTitle = document.createElement("p");
-    overlayTitle.style.whiteSpace = "pre-wrap";
-    overlayTitle.textContent = project.title;
-    const overlayTags = document.createElement("p");
-    overlayTags.style.whiteSpace = "pre-wrap";
-    overlayTags.textContent = (project.tags || []).join(" / ");
-    overlay.append(overlayTop, overlayTitle, overlayTags);
-
+    overlay.append(number);
     const meta = document.createElement("div");
     meta.className = "project-card__meta";
     const title = document.createElement("h3");
     title.className = "project-card__title";
-    title.style.whiteSpace = "pre-wrap";
     title.textContent = project.title;
-    meta.appendChild(title);
+    const tags = document.createElement("span");
+    tags.className = "project-card__tags";
+    tags.textContent = (project.tags || []).join(" / ");
+    meta.append(title,tags);
 
     media.appendChild(overlay);
     card.append(media, meta);
@@ -580,14 +780,14 @@ function applyMediaOverrides() {
 
     const filterDefaults = data.filters?.defaults || {};
     const filterStyles = data.filters?.styles || {};
-    categories.forEach(({ key, label }) => {
+    categories.forEach(({ key, label, style }) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "filter-button";
       button.dataset.category = key;
       button.textContent = label;
       button.style.whiteSpace = "pre-wrap";
-      const buttonStyle = { ...filterDefaults, ...(filterStyles[key] || {}), ...(categories.find(item => item.key === key)?.style || {}) };
+      const buttonStyle = { ...filterDefaults, ...(filterStyles[key] || {}), ...style };
       if (buttonStyle.background) button.style.setProperty("--filter-bg", buttonStyle.background);
       if (buttonStyle.text) button.style.setProperty("--filter-text", buttonStyle.text);
       if (buttonStyle.hoverBackground) button.style.setProperty("--filter-hover-bg", buttonStyle.hoverBackground);
@@ -618,25 +818,37 @@ function applyMediaOverrides() {
       applyCategoryVisibility();
       return;
     }
-    let fallbackRow = Math.max(1, ...manualProjects.map((project) => project.layout.row + project.layout.rowSpan));
-    let fallbackCol = 1;
-    const nextFallbackLayout = () => {
+    // 每个标签独立排版，新增卡片只跟随同一标签下的作品。
+    const cursors = new Map();
+    for (const { category, layout } of manualProjects) {
+      const row = Math.max(cursors.get(category)?.row || 1, layout.row + layout.rowSpan);
+      cursors.set(category, { row, col: 1 });
+    }
+    const nextFallbackLayout = (category) => {
+      let { row: fallbackRow, col: fallbackCol } = cursors.get(category) || { row: 1, col: 1 };
       if (fallbackCol + 11 > 24) { fallbackCol = 1; fallbackRow += 8; }
       const layout = { col: fallbackCol, row: fallbackRow, colSpan: 12, rowSpan: 8 };
-      fallbackCol += 12;
+      cursors.set(category, { row: fallbackRow, col: fallbackCol + 12 });
       return layout;
     };
     grid.classList.add("work-grid--manual");
     const syncManualGrid = () => {
-      const cellWidth = Math.max(20, (grid.clientWidth - 23 * 8) / 24);
-      const rowHeight = Math.max(20, Math.round(cellWidth));
+      const {x,y}=grid48.pitch(grid.clientWidth);
+      const step=narrow.matches?x:y;
+      const root=document.documentElement.style;
+      root.setProperty("--gx",x+"px");
+      root.setProperty("--gy",step+"px");
+      root.setProperty("--screen",Math.max(1,Math.round(innerHeight/step))*step+"px");
+      const rowHeight = y-8;
       grid.style.setProperty("--manual-row-height", rowHeight + "px");
     };
     syncManualGrid();
     window.addEventListener("resize", syncManualGrid, { passive: true });
+    new ResizeObserver(syncManualGrid).observe(grid);
     orderedProjects.forEach((project, index) => {
       const card = createProjectCard(project, index);
-      const layout = hasManualLayout(project) ? project.layout : nextFallbackLayout();
+      const positioned = hasManualLayout(project) ? project : {...project,layout:nextFallbackLayout(project.category)};
+      const layout = grid48.get(positioned,visualStyles());
       card.style.gridColumn = layout.col + " / span " + layout.colSpan;
       card.style.gridRow = layout.row + " / span " + layout.rowSpan;
       const cardMedia = card.querySelector(".project-card__media");
@@ -652,7 +864,7 @@ function applyMediaOverrides() {
     setText("#aboutTitleAccent", data.about?.titleAccent || "“看起来不错”。");
     setText("#aboutApproachLabel", data.about?.approachLabel || "工作方式");
     setText("#aboutSkillsLabel", data.about?.skillsLabel || "能力范围");
-    setText("#aboutLead", data.about?.lead);
+    setText("#aboutLead", data.about?.lead?.trimStart());
     setText("#aboutApproach", data.about?.approach);
 
     const skillList = $("#skillList");
@@ -682,7 +894,9 @@ function applyMediaOverrides() {
     if (!dialog || !dialogMedia || typeof dialog.showModal !== "function") return;
 
     lastFocusedElement = document.activeElement;
+    dialog.dataset.project = project.id;
     setText("#dialogTitle", project.title);
+    styleDialog(project.id);
     setText("#dialogSummary", project.summary);
 
     const builtMedia = buildMedia(project, "dialog-media");
@@ -703,9 +917,9 @@ function applyMediaOverrides() {
         const figure = document.createElement("figure");
         figure.className = "dialog-gallery__item";
         const image = document.createElement("img");
-        image.src = record.image;
-        image.alt = record.alt || project.title || "项目详情图片";
         image.loading = "lazy";
+        image.alt = record.alt || project.title || "项目详情图片";
+        image.src = record.image;
         image.decoding = "async";
         figure.appendChild(image);
         dialogGallery.appendChild(figure);
@@ -715,12 +929,13 @@ function applyMediaOverrides() {
     const dialogCard = dialog.querySelector(".dialog-card");
     if (dialogCard) dialogCard.scrollTop = 0;
     dialog.showModal();
+    dialog.scrollTop = 0;
   }
 
   function bindResumeDialog() {
     const dialog = $("#resumeDialog");
     const trigger = $("#resumeTrigger");
-    if (!dialog || !trigger || typeof dialog.showModal !== "function") return;
+    if (studio?.editing || !dialog || !trigger || typeof dialog.showModal !== "function") return;
     trigger.addEventListener("click", () => dialog.showModal());
     $$("[data-close-resume]", dialog).forEach((element) => element.addEventListener("click", () => dialog.close()));
     dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
@@ -769,13 +984,113 @@ function applyMediaOverrides() {
   }
 
   function bindScrollState() {
-    const update = () => document.body.classList.toggle("is-scrolled", window.scrollY > 16);
+    const update=()=>document.body.classList.toggle("is-scrolled",window.scrollY>16);
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll",update,{passive:true});
+  }
+
+  // Use a mask only for the glyphs and stroke. The compositor samples the actual
+  // blurred backdrop pixel-by-pixel, including while scrolling or changing slides.
+  function bindNavInk(){
+    if(!CSS.supports("backdrop-filter","invert(1)")&&!CSS.supports("-webkit-backdrop-filter","invert(1)"))return;
+    if(!CSS.supports("mask-image","linear-gradient(black,black)")&&!CSS.supports("-webkit-mask-image","linear-gradient(black,black)"))return;
+    const buttons=$$(".topbar .brand-mark,.topbar .nav-pill,.topbar .availability-pill");
+    const cache=new WeakMap(),pad=2;
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    function draw(el,force){
+      const styles=visualStyles(),prefix=deviceKey();
+      const {rule}=grid48.buttonRule(styles,prefix,"normal",el);
+      const r=el.getBoundingClientRect();
+      if(!rule.autoInk||rule.fillAlpha===100||!r.width||!r.height||!el.textContent.trim()||
+          (narrow.matches&&el.matches(".nav-pill"))){
+        el.removeAttribute("data-auto-ink");
+        el.style.removeProperty("--ink-mask");
+        cache.delete(el);
+        return;
+      }
+      const css=getComputedStyle(el),radius=parseFloat(css.borderTopLeftRadius);
+      const scale=Math.min(4,Math.max(2,Math.ceil(devicePixelRatio)));
+      const width=r.width+2*pad,height=r.height+2*pad;
+      const runs=[],walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+      const range=document.createRange();
+      while(walker.nextNode()){
+        const node=walker.currentNode,part=node.parentElement;
+        if(!node.length||!node.data.trim())continue;
+        const font=getComputedStyle(part);
+        const face=[font.fontStyle,font.fontWeight,font.fontSize,font.fontFamily].join(" ");
+        const spacing=font.letterSpacing==="normal"?"0px":font.letterSpacing;
+        // The arrow moves on hover. Keep the mask at its resting position.
+        const shift=part.matches(".icon-swap")&&font.transform!=="none"?new DOMMatrixReadOnly(font.transform):null;
+        const add=(text,rect)=>runs.push([text,face,spacing,rect.left-r.left-(shift?.e||0),
+          rect.top-r.top+rect.height/2-(shift?.f||0),rect.width]);
+        range.selectNodeContents(node);
+        if(range.getClientRects().length===1)add(node.data,range.getBoundingClientRect());
+        else{
+          // Use the actual line positions when an edited label wraps.
+          let index=0;
+          for(const glyph of node.data){
+            range.setStart(node,index);index+=glyph.length;range.setEnd(node,index);
+            if(glyph.trim())add(glyph,range.getBoundingClientRect());
+          }
+        }
+      }
+      // The wordmark has no separate hover treatment unless the editor sets one.
+      const continuous=el.dataset.ui==="brand"&&!Object.keys(grid48.buttonRule(styles,prefix,"hover",el).source).length;
+      const key=JSON.stringify([width,height,scale,radius,rule.strokeAlpha,rule.strokeWidth,continuous,runs]);
+      if(!force&&key===cache.get(el))return;
+      canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
+      ctx.scale(canvas.width/width,canvas.height/height);
+      ctx.translate(pad,pad);
+      const w=Math.min(rule.strokeWidth,r.width/2,r.height/2);
+      if(w&&rule.strokeAlpha){
+        ctx.lineWidth=w;
+        ctx.globalAlpha=rule.strokeAlpha/100;
+        ctx.beginPath();
+        const box=[w/2,w/2,r.width-w,r.height-w];
+        if(ctx.roundRect)ctx.roundRect(...box,Math.max(0,radius-w/2));
+        else ctx.rect(...box);
+        ctx.stroke();ctx.globalAlpha=1;
+      }
+      for(const [text,face,spacing,x,mid,length] of runs){
+        ctx.font=face;ctx.letterSpacing=spacing;
+        const metrics=ctx.measureText(text);
+        const baseline=(metrics.fontBoundingBoxAscent-metrics.fontBoundingBoxDescent)/2;
+        ctx.save();ctx.translate(x,mid);
+        if(metrics.width&&length)ctx.scale(length/metrics.width,1);
+        ctx.fillText(text,0,Number.isFinite(baseline)?baseline:0);
+        ctx.restore();
+      }
+      el.style.setProperty("--ink-mask","url("+canvas.toDataURL()+")");
+      el.setAttribute("data-auto-ink",continuous?"continuous":"");
+      cache.set(el,key);
+    }
+    let pending=0;
+    function schedule(){
+      if(!pending)pending=requestAnimationFrame(()=>{
+        pending=0;
+        for(const el of buttons)draw(el,false);
+      });
+    }
+    const size=new ResizeObserver(schedule),text=new MutationObserver(schedule);
+    for(const el of buttons){
+      size.observe(el);
+      text.observe(el,{childList:true,subtree:true,characterData:true});
+    }
+    window.addEventListener("resize",schedule,{passive:true});
+    document.addEventListener("studio-position",schedule);
+    document.fonts.ready.then(()=>buttons.forEach(el=>draw(el,true)));
+    schedule();
   }
 
   function bindLiveReload() {
-    const reload = () => window.location.reload();
+    if (!["127.0.0.1", "localhost"].includes(location.hostname)) return;
+    let pending = false;
+    const reload = () => {
+      if (pending) return;
+      pending = true;
+      window.location.reload();
+    };
     if ("BroadcastChannel" in window) {
       const channel = new BroadcastChannel("portfolio-content-updates");
       channel.addEventListener("message", (event) => {
@@ -793,6 +1108,7 @@ function applyMediaOverrides() {
         checking = true;
         try {
           const response = await fetch("/api/version", { cache: "no-store" });
+          if (!response.ok) return;
           const result = await response.json();
           if (lastVersion && result.version !== lastVersion) reload();
           lastVersion = result.version;
@@ -803,7 +1119,8 @@ function applyMediaOverrides() {
         }
       };
       checkVersion();
-      window.setInterval(checkVersion, 2000);
+      window.setInterval(checkVersion, 10000);
+      document.addEventListener("visibilitychange", checkVersion);
     }
   }
 
@@ -812,14 +1129,320 @@ function applyMediaOverrides() {
     if (!button) return;
     const language = getPortfolioLanguage();
     button.textContent = language === "en" ? "中文" : "EN";
-    button.addEventListener("click", () => setPortfolioLanguage(language === "en" ? "zh" : "en"));
+    if(studio)button.title = studio.editing ? "单击选中，拖动移动，双击切换中英文" : "双击切换中英文";
+    button.addEventListener(studio ? "dblclick" : "click", () => setPortfolioLanguage(language === "en" ? "zh" : "en"));
+  }
+
+  // Apply only the typographic properties explicitly overridden in the editor.
+  const properties = ["fontFamily", "fontSize", "fontStyle", "fontWeight", "letterSpacing", "color", "lineHeight", "textAlign"];
+  const base = new WeakMap();
+  // Keep pre-existing shared styles as a baseline. New edits belong to one viewport.
+  const narrow = window.matchMedia("(max-width: 760px)");
+  const deviceKey = () => narrow.matches ? "phone:" : "pc:";
+  const visualStyles = () => studio?.styles() || window.contentOverrides?.visualStyles || legacyStyles;
+  const geometry = new WeakMap();
+  function applyFrame(el, key, card = false) {
+    const rule = visualStyles()[deviceKey() + "box:" + grid48.frameKey(key)];
+    if (!rule && !geometry.has(el)) return;
+    const fields = ["translate", "width", "display", "minWidth", "maxWidth", "flexShrink", "position", "left", "top", "zIndex"];
+    const button=el.hasAttribute("data-ui");
+    if(button)fields.push("height","minHeight","paddingBlock","flexBasis","flexGrow","alignSelf","alignItems","justifyContent");
+    if (!geometry.has(el)) geometry.set(el, {
+      original: Object.fromEntries(fields.map(p=>[p,el.style[p]])),
+      height: card ? el.querySelector(".project-card__media").style.height : null
+    });
+    const {original, height} = geometry.get(el);
+    Object.assign(el.style,original);
+    if(button){
+      if(rule?.heroEdge&&el.closest(".topbar"))el.dataset.heroEdge=rule.heroEdge;
+      else delete el.dataset.heroEdge;
+    }
+    if (card) el.querySelector(".project-card__media").style.height = height;
+    if (!rule) return;
+    const unit = narrow.matches ? 390 : 1440;
+    const length = v => Math.max(-5000, Math.min(5000, Number(v)||0)) * 100 / unit + "vw";
+    const inline = getComputedStyle(el).display === "inline";
+    if (Number(rule.w)>0) {
+      if (inline) el.style.display="inline-block";
+      if(button){
+        el.style.minWidth="min-content";
+        el.style.flexBasis="auto";
+        el.style.flexGrow="0";
+      }
+      el.style.width=length(rule.w);
+      el.style.maxWidth="none";
+      el.style.flexShrink="0";
+    }
+    if (button && Number(rule.h)>0) {
+      // Preserve the text metrics even when the frame is shorter than the theme default.
+      el.style.paddingBlock="0px";
+      el.style.height="auto";
+      el.style.alignSelf="flex-start";
+      el.style.minHeight=length(rule.h);
+      if(el.dataset.ui==="social"||el.dataset.ui==="back"){
+        el.style.display="flex";
+        el.style.alignItems="center";
+        el.style.justifyContent="center";
+      }
+    }
+    if(Number(rule.x)||Number(rule.y)) {
+      if (inline && !Number(rule.w)) {
+        el.style.position="relative";
+        el.style.left=length(rule.x);
+        el.style.top=length(rule.y);
+      } else {
+        // Keep a manually shifted address clear of the arrow when the panel narrows.
+        const x=key==="contactEmail" && +rule.x>0 && $("#contact").hasAttribute("data-width") ?
+          "min("+length(rule.x)+", max(0px, 100cqw - 100% - 1.5em))" : length(rule.x);
+        el.style.translate="calc(var(--align-x, 0px) + "+x+") calc(var(--align-y, 0px) + "+length(rule.y)+")";
+      }
+    }
+    if (card && Number(rule.h)>0) el.querySelector(".project-card__media").style.height=length(rule.h);
+  }
+  function mark(element, section, role, key) {
+    if (!element) return;
+    const styles = visualStyles();
+    if (studio && !element.hasAttribute("data-measure")) Object.assign(element.dataset, { section, role, key });
+    const prefix = deviceKey();
+    const {rule}=grid48.textRules(styles,prefix,section,role,key);
+    // Keep the editable text separate from its dot and background, but move the whole badge.
+    applyFrame(element.id==="availability" ? element.parentElement : element, key);
+    if (!base.has(element) && !Object.keys(rule).length) return;
+    if (!base.has(element)) base.set(element, Object.fromEntries(properties.map(p => [p, element.style[p]])));
+    for (const p of properties) {
+      element.style[p] = base.get(element)[p];
+      if (typeof rule[p] === "string" && !/[;{}<>]/.test(rule[p]) && CSS.supports(p.replace(/[A-Z]/g,c=>"-"+c.toLowerCase()), rule[p])) {
+        element.style[p] = rule[p];
+      }
+    }
+  }
+  function readLegacyStyles() {
+    const store = window.contentOverrides?.enText?.static || {};
+    try {
+      return JSON.parse(Object.keys(store).filter(k => /^__studio_\d+$/.test(k)).sort().map(k => store[k]).join("") || "{}");
+    } catch { return {}; }
+  }
+  const legacyStyles = readLegacyStyles();
+  function styleSlide(id) {
+    mark($("#heroSlideTitle"), "top", "slideTitle", "slide/" + id + "/title");
+    mark($("#heroSlideMeta"), "top", "slideMeta", "slide/" + id + "/meta");
+  }
+  function styleDialog(id) {
+    mark($("#dialogTitle"), "detail", "detailTitle", "detail/" + id + "/title");
+    mark($("#dialogSummary"), "detail", "detailBody", "detail/" + id + "/summary");
+  }
+  function styleHero() {
+    const hero = $("#top"), styles = visualStyles(), prefix = deviceKey() + "box:";
+    const size = styles[prefix + "heroFrame"] || {};
+    const limits = grid48.heroLimits(narrow.matches);
+    const clamp = (n,[min,max]) => Math.min(max,Math.max(min,Number.isFinite(+n)?+n:min));
+    const side = size.w ? (1-clamp(size.w,limits.w)/limits.w[1])*50 + "%" : "";
+    hero.style.setProperty("--hero-side",side);
+    hero.style.setProperty("--hero-x",size.x ? clamp(size.x,limits.x)*100/limits.w[1]+"vw" : "");
+    hero.style.setProperty("--hero-y",size.y ? clamp(size.y,limits.y)+"px" : "");
+    hero.style.setProperty("--hero-height",size.h ? clamp(size.h,limits.h)+"px" : "");
+    hero.toggleAttribute("data-sized",Boolean(size.h));
+    hero.toggleAttribute("data-narrow",Boolean(size.w && +size.w < limits.w[1]*.85));
+    $$("#heroSlides .hero-slide").forEach((el,i)=>{
+      const image = el.querySelector("img");
+      if (!image) return;
+      const value = styles[prefix+"slide/"+data.heroSlides[i].id+"/image"]?.w;
+      const fit = value === "contain";
+      el.classList.toggle("hero-slide--fit",fit);
+      image.style.scale = value && !fit ? String(clamp(value,limits.zoom)/100) : "";
+    });
+  }
+
+  function styleSiteType() {
+    const styles=visualStyles(),prefix=deviceKey();
+    const site=grid48.siteType(window.portfolioAppearance,styles,prefix);
+    const sections={nav:".topbar",top:"#top",work:"#work",about:"#about",contact:"#contact,.site-footer",detail:"dialog"};
+    function apply(el,rule) {
+      for(const prop of ["fontFamily","fontWeight"]){
+        const value=rule[prop];
+        el.style[prop]=typeof value==="string" && !/[;{}<>]/.test(value) && CSS.supports(prop==="fontFamily"?"font-family":"font-weight",value) ? value : "";
+      }
+    }
+    apply(document.body,site);
+    for(const [name,selector] of Object.entries(sections)){
+      const {rule}=grid48.textRules(styles,prefix,name);
+      for(const el of document.querySelectorAll(selector))apply(el,rule);
+    }
+  }
+  function registerButtons() {
+    function add(el,role,key){
+      if(el)Object.assign(el.dataset,{ui:role,uiKey:key});
+    }
+    add($("#brandMark"),"brand","brandMark");
+    $$(".nav-pill").forEach(el=>add(el,"nav",el.querySelector("[id]").id));
+    add($("#availability")?.parentElement,"status","availability");
+    add($("#languageToggle"),"language","languageToggle");
+    $$(".filter-button").forEach(el=>add(el,"filter","filter/"+el.dataset.category));
+    add($("#resumeTrigger"),"resume","resumeTrigger");
+    $$("#socialLinks a").forEach((el,i)=>add(el,"social","social/"+i));
+    $$(".slide-indicator").forEach((el,i)=>add(el,"pager","pager/"+data.heroSlides[i].id));
+    add($("#contactLink"),"mail","contactEmail");
+    add($(".site-footer a"),"back","backToTop");
+    add($("#projectDialog .dialog-close"),"close","close/project");
+    add($("#resumeDialog .dialog-close"),"close","close/resume");
+  }
+  function paintButtons() {
+    const styles=visualStyles(),prefix=deviceKey();
+    for(const el of $$("[data-ui]")){
+      const enabled=["normal","hover"].some(state=>
+        Object.values(grid48.buttonIds(prefix,state,el)).some(id=>styles[id]));
+      el.toggleAttribute("data-painted",enabled);
+      if(!enabled){
+        el.removeAttribute("data-hover-ink");
+        el.style.removeProperty("--ui-hover-ink");
+        continue;
+      }
+      // Supply both states when either is customized, so hover never leaks into rest.
+      for(const state of ["normal","hover"]){
+        const {rule,source}=grid48.buttonRule(styles,prefix,state,el);
+        const name="--ui-"+state+"-";
+        if(state==="hover"){
+          el.toggleAttribute("data-hover-ink",!!source.ink);
+          el.style.setProperty("--ui-hover-ink",source.ink?rule.ink:"");
+        }
+        el.style.setProperty(name+"fill",grid48.buttonInk(rule.fill,rule.fillAlpha));
+        el.style.setProperty(name+"stroke",grid48.buttonInk(rule.stroke,rule.strokeAlpha));
+        el.style.setProperty(name+"width",rule.strokeWidth+"px");
+      }
+    }
+  }
+  function stylePage() {
+    styleSiteType();
+    styleHero();
+    styleContact();
+    // The narrow desktop layout uses wider filter buttons. Preserve a manually
+    // left-aligned row when its original right-aligned anchors shift left.
+    const filters=document.querySelectorAll(".filter-button");
+    const activeStyles=visualStyles();
+    $("#work").toggleAttribute("data-left-filters", filters.length>0 &&
+      Array.from(filters).every(el=>Number(activeStyles["pc:box:filter/"+el.dataset.category]?.x)<-720));
+    // Keep the two labels on a single row anchored to the actual image edges.
+    const gap=visualStyles()[deviceKey()+"box:cardCaption"]?.y;
+    $("#projectGrid").style.setProperty("--caption-gap",gap!=null && Number.isFinite(+gap)
+      ? Math.max(0,Math.min(120,+gap))+"px" : "");
+    const groups = {
+      nav: { navLink: "navWorkLabel navAboutLabel navContactLabel", status: "availability", brand: "brandMark" },
+      top: { topLine: "toplineLabel yearLabel heroLocation", heroHeading: "showcaseLead showcaseAccent", heroIntro: "heroRole siteIntro" },
+      work: { sectionTitle: "workTitle", caption: "workLabel" },
+      about: { sectionTitle: "aboutTitleLead aboutTitleAccent", caption: "aboutLabel", intro: "aboutLead", subheading: "aboutApproachLabel aboutSkillsLabel", body: "aboutApproach" },
+      contact: { caption: "contactLabel", contactBody: "contactText", mail: "contactEmail", footer: "footerName" }
+    };
+    for (const [section, roles] of Object.entries(groups)) {
+      for (const [role, ids] of Object.entries(roles)) ids.split(" ").forEach(id => mark($("#" + id), section, role, id));
+    }
+    $$(".project-card").forEach(card => {
+      applyFrame(card,"card/"+card.dataset.project,true);
+      const prefix = "project/" + card.dataset.project + "/";
+      mark($(".project-card__title", card), "work", "projectTitle", prefix + "title");
+      mark($(".project-card__tags", card), "work", "projectTags", prefix + "tags");
+      mark($(".project-card__number", card), "work", "projectNumber", prefix + "number");
+    });
+    $$(".filter-button").forEach(el => mark(el, "work", "filter", "filter/" + el.dataset.category));
+    $$("#skillList li").forEach((el,i) => mark(el,"about","skill","skill/" + i));
+    $$("#socialLinks a").forEach((el,i) => {
+      const brand = el.hostname.match(/(?:^|\.)(xiaohongshu|instagram|linkedin)\.com$/i)?.[1];
+      if (brand) el.dataset.social = brand;
+      else delete el.dataset.social;
+      mark(el,"contact","social","social/" + i);
+    });
+    for (const [selector, section, key] of [
+      ["#heroSlideIndex","top","slideIndex"],["#languageToggle","nav","languageButton"],
+      ["#resumeTrigger","about","resumeButton"],["#currentYear","contact","copyrightYear"],
+      [".site-footer a","contact","backToTop"]
+    ]) mark($(selector), section, key, "ui/"+key);
+    for(const link of document.querySelectorAll(".nav-pill")){
+      const name=link.querySelector("[id]")?.id;
+      if(name)mark(link,"nav","navButton","ui/button/"+name);
+    }
+    document.querySelectorAll(".slide-indicator").forEach((el,i)=>{
+      mark(el,"top","pager","ui/pager/"+data.heroSlides[i].id);
+    });
+    for(const measure of document.querySelectorAll(".showcase-caption [data-measure]")){
+      const key=measure.dataset.measure;
+      mark(measure,"top",key.endsWith("/title")?"slideTitle":"slideMeta",key);
+    }
+    paintButtons();
+    styleSlide($("#heroSlideTitle").dataset.slide);
+    if ($("#projectDialog").open) styleDialog($("#projectDialog").dataset.project);
+  }
+
+  // Round baseline positions in document space. offsetLeft/Top ignore reveal
+  // transitions and manual translations, so edits stay relative to this grid.
+  function alignPage() {
+    const grid = $("#projectGrid");
+    const anchors = [
+      ".brand-mark",".nav-pill",".topbar-tools > *",
+      "#toplineLabel","#yearLabel","#heroLocation","#heroRole","#showcaseLead","#showcaseAccent","#siteIntro",
+      "#heroSlideIndex","#heroSlideTitle","#heroSlideMeta",".slide-indicator",
+      "#workLabel","#workTitle",".filter-button",
+      "#aboutLabel","#aboutTitleLead","#aboutTitleAccent","#aboutLead","#aboutApproachLabel","#aboutApproach",
+      "#aboutSkillsLabel","#skillList li","#resumeTrigger","#contactLabel","#contactText",".contact-mail",
+      "#socialLinks a",".site-footer p",".site-footer a"
+    ].join(",");
+    // Measure the layout before editor offsets and entrance animations are applied.
+    function point(el){
+      const rect=el.getBoundingClientRect(),css=getComputedStyle(el);
+      const [dx,dy]=css.translate.split(" ").map(parseFloat);
+      let y=rect.top-(dy||0);
+      const animated=el.closest(".reveal,.project-card");
+      if(animated){
+        const matrix=getComputedStyle(animated).transform;
+        if(matrix!=="none")y-=new DOMMatrixReadOnly(matrix).m42;
+      }
+      return {x:rect.left-(dx||0),y};
+    }
+    function sync(){
+      const {x,y}=grid48.pitch(grid.clientWidth),dy=narrow.matches?x:y;
+      const origin=point(grid);
+      // Round the badge's intrinsic width up to full columns, with the same gutter as the links.
+      const label=$("#availability"),badge=label.parentElement,css=getComputedStyle(badge);
+      const needed=label.getBoundingClientRect().width+badge.firstElementChild.offsetWidth+
+        parseFloat(css.columnGap)+parseFloat(css.paddingLeft)+parseFloat(css.paddingRight);
+      const badgeWidth=Math.ceil((needed+8)/x)*x-8+"px";
+      if(badge.style.getPropertyValue("--badge-width")!==badgeWidth)badge.style.setProperty("--badge-width",badgeWidth);
+      const shift=(v,step)=>Math.round(v/step)*step-v;
+      const hero=$("#heroSlides").getBoundingClientRect();
+      const changes=[];
+      for(const el of document.querySelectorAll(anchors)){
+        if(!el.getClientRects().length)continue;
+        const pos=point(el);
+        const top=el.closest(".topbar")?0:origin.y;
+        let dx=shift(pos.x-origin.x,x);
+        const edge=el.dataset.heroEdge;
+        if(edge==="left"||edge==="right"||edge==="center"){
+          // A snapped header stays flush even when the viewport or language changes.
+          const rect=el.getBoundingClientRect();
+          const delta=edge==="center"?(hero.left+hero.right-rect.left-rect.right)/2:hero[edge]-rect[edge];
+          dx=(parseFloat(el.style.getPropertyValue("--align-x"))||0)+delta;
+        }
+        changes.push([el,dx,shift(pos.y-top,dy)]);
+      }
+      for(const [el,dx,dy] of changes){
+        el.classList.add("grid-aligned");
+        el.style.setProperty("--align-x",dx.toFixed(3)+"px");
+        el.style.setProperty("--align-y",dy.toFixed(3)+"px");
+      }
+      if(studio)document.dispatchEvent(new Event("studio-position"));
+    }
+    const observer=new ResizeObserver(sync);
+    for(const el of document.querySelectorAll(anchors+",#availability,#projectGrid,.showcase,#heroSlides,.about-section,.contact-section,.contact-panel,body"))observer.observe(el);
+    window.addEventListener("resize",sync,{passive:true});
+    document.fonts.ready.then(sync);
+    sync();
+    return sync;
   }
 
   function init() {
-    bindLiveReload();
+    if (!studio) bindLiveReload();
     initLanguageToggle();
     applyAppearanceOverrides();
     applyContentOverrides();
+    if(!studio)grid48.shareCaptions(visualStyles(),data.heroSlides);
     applyEnglishContent();
     applyMediaOverrides();
     renderIdentity();
@@ -830,10 +1453,16 @@ function applyMediaOverrides() {
     renderProjects();
     renderAbout();
     renderSocials();
+    registerButtons();
     bindDialog();
     bindResumeDialog();
     bindScrollState();
     initReveal();
+    stylePage();
+    narrow.addEventListener("change",stylePage);
+    const align=alignPage();
+    bindNavInk();
+    if (studio) studio.ready(document, stylePage, align);
     requestAnimationFrame(() => document.body.classList.remove("is-loading"));
   }
 

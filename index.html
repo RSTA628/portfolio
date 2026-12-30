@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#f1f1ef">
   <title id="pageTitle">你的名字 — 作品与实验</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20260930bl">
+  <link rel="stylesheet" href="styles.css?v=brand-ink-1">
   <script src="media.js?v=20260930bk" defer></script>
   <script src="content.js?v=20260930bk" defer></script>
-  <script src="content-overrides.js?v=20260930bk" defer></script>
-  <script src="appearance-overrides.js?v=20260930bk" defer></script>
-  <script src="app.js?v=20260930bo" defer></script>
+  <script src="content-overrides.js?v=hover-ink-1" defer></script>
+  <script src="appearance-overrides.js?v=type-1" defer></script>
+  <script src="app.js?v=brand-ink-1" defer></script>
 </head>
 <body class="is-loading">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -90,7 +90,6 @@
       <div class="contact-panel reveal">
         <div class="contact-topline">
           <p class="section-label" id="contactLabel">CONTACT / 04</p>
-          <span class="contact-mark" aria-hidden="true">↘</span>
         </div>
         <p id="contactText"></p>
         <a class="contact-mail" id="contactLink" href="mailto:hello@example.com"><span id="contactEmail">hello@example.com</span><span aria-hidden="true">↗</span></a>
@@ -104,7 +103,7 @@
     <a href="#top">回到顶部 ↑</a>
   </footer>
 
-  <dialog class="project-dialog" id="projectDialog">
+  <dialog class="project-dialog" id="projectDialog" aria-labelledby="dialogTitle">
     <div class="dialog-backdrop" data-close-dialog></div>
     <article class="dialog-card" aria-labelledby="dialogTitle">
       <button class="dialog-close" type="button" data-close-dialog aria-label="关闭项目详情">×</button>
