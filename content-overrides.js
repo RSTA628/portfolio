@@ -69,10 +69,10 @@ window.contentOverrides = {
       "summary": "",
       "category": "方案",
       "layout": {
-        "col": 2,
-        "row": 2,
-        "colSpan": 10,
-        "rowSpan": 11
+        "col": 1,
+        "row": 1,
+        "colSpan": 7,
+        "rowSpan": 6
       },
       "tags": [
         "2023 | 苏州，中国"
@@ -85,10 +85,10 @@ window.contentOverrides = {
       "summary": "项目类型：学术设计 / Academic Studio Design  \n地点：Chengzi Ancient Village, Honghe, Yunnan, China  \n年份：2023  \n建筑面积：906 sqm  \n导师：Emma Curtin\n\nThe Hearth 位于云南红河城子古村附近的山坡上，是一个服务当地社区与游客的小型公共建筑。项目通过一条从村庄通向山顶的木栈道组织路径，连接祭祀、纪念、自然观景与日常休憩等活动。建筑内部以主次轴线组织功能与流线，形成不同尺度和围合程度的空间体验。山顶部分设置咖啡实验室、观景空间以及兼具咖啡晾晒功能的屋顶平台。设计通过半连接梁、拱形预制板与分层夯土等策略，回应当地材料、气候、旅游与节庆仪式，成为社区聚集与精神象征的场所。",
       "category": "方案",
       "layout": {
-        "col": 13,
+        "col": 8,
         "row": 1,
-        "colSpan": 11,
-        "rowSpan": 16
+        "colSpan": 9,
+        "rowSpan": 12
       },
       "tags": [
         "2023 | 昆明，中国"
@@ -101,9 +101,9 @@ window.contentOverrides = {
       "summary": "",
       "category": "方案",
       "layout": {
-        "col": 3,
-        "row": 13,
-        "colSpan": 9,
+        "col": 18,
+        "row": 1,
+        "colSpan": 7,
         "rowSpan": 10
       },
       "tags": [
@@ -117,10 +117,10 @@ window.contentOverrides = {
       "summary": "项目类型：学术设计 / Academic Studio Design  \n地点：Toxteth, Liverpool, United Kingdom  \n年份：2024  \n建筑面积：3,931 sqm  \n导师：Patrick Zamarian\n\nL8 5TS Co-Housing 位于利物浦 Toxteth，场地原为汽车维修工坊，项目将其改造为服务社区更新的集体住宅。设计面向空巢老人、留守儿童与单身青年等不同群体，通过共享空间的组织促进日常互动、互助关系与社区归属感。建筑采用预制构件进行装配，试图降低建造成本与环境影响，并以更加可持续的方式回应社区再生。",
       "category": "方案",
       "layout": {
-        "col": 15,
-        "row": 17,
-        "colSpan": 9,
-        "rowSpan": 14
+        "col": 1,
+        "row": 7,
+        "colSpan": 7,
+        "rowSpan": 11
       },
       "tags": [
         "2024 | 利物浦，英国"
@@ -133,10 +133,10 @@ window.contentOverrides = {
       "summary": "项目类型：学术设计 / Academic Studio Design  \n地点：Princes Dock, Liverpool, United Kingdom  \n年份：2024  \n建筑面积：10,857 sqm  \n导师：Beth Rayner\n\nMersey Soul 位于利物浦 Princes Dock 的默西河岸，项目试图将曾经的全球贸易港口转化为新的滨水文化目的地，重新连接城市、河流与公共生活。设计以主剧场和露天剧场为核心，灵感来自鲸鱼的运动、形态与身体行为。建筑群通过“鲸鱼”的潜游、呼吸、鳍、眼睛、尾部与水花等意象，形成一组具有雕塑感的文化综合体，容纳表演、展览与公共活动，并在滨水区域建立新的城市地标。",
       "category": "方案",
       "layout": {
-        "col": 1,
-        "row": 23,
-        "colSpan": 13,
-        "rowSpan": 11
+        "col": 8,
+        "row": 13,
+        "colSpan": 9,
+        "rowSpan": 7
       },
       "tags": [
         "2024 | 利物浦，英国"
@@ -149,9 +149,9 @@ window.contentOverrides = {
       "summary": "项目类型：学术设计 / Academic Studio Design  \n地点：Albert Dock, Liverpool, United Kingdom  \n年份：2025  \n建筑面积：4,023 sqm  \n导师：Peter Mitchell\n\nUrban Oxygen Bubble 位于利物浦 Albert Dock 附近，是一个椭圆形的空气净化型公共建筑。项目将城市废气收集并转化为清洁空气，使净化后的空气在中庭、绿色露台与立面系统中循环，从而改善局部城市环境。建筑由两个核心筒支撑，内部悬挂多个“气泡”体量，容纳运动、社交与休闲功能。自然通风与机械通风共同工作，结合风扇、中庭开口与集成风管，形成一个兼具环境性能与公共活动的城市休憩空间。",
       "category": "方案",
       "layout": {
-        "col": 15,
-        "row": 31,
-        "colSpan": 9,
+        "col": 18,
+        "row": 11,
+        "colSpan": 7,
         "rowSpan": 7
       },
       "tags": [
@@ -166,9 +166,9 @@ window.contentOverrides = {
       "category": "模型",
       "layout": {
         "col": 1,
-        "row": 2,
-        "colSpan": 11,
-        "rowSpan": 10
+        "row": 1,
+        "colSpan": 7,
+        "rowSpan": 7
       },
       "tags": [
         "2022 | 苏州，中国"
@@ -181,10 +181,10 @@ window.contentOverrides = {
       "summary": "",
       "category": "模型",
       "layout": {
-        "col": 1,
-        "row": 12,
-        "colSpan": 11,
-        "rowSpan": 9
+        "col": 8,
+        "row": 1,
+        "colSpan": 8,
+        "rowSpan": 6
       },
       "tags": [
         "2023 | 西非"
@@ -197,10 +197,10 @@ window.contentOverrides = {
       "summary": "",
       "category": "模型",
       "layout": {
-        "col": 13,
-        "row": 3,
-        "colSpan": 12,
-        "rowSpan": 19
+        "col": 16,
+        "row": 1,
+        "colSpan": 9,
+        "rowSpan": 13
       },
       "tags": [
         "2026 | 纽约，美国"
@@ -214,9 +214,9 @@ window.contentOverrides = {
       "category": "创作",
       "layout": {
         "col": 1,
-        "row": 2,
-        "colSpan": 12,
-        "rowSpan": 17
+        "row": 1,
+        "colSpan": 7,
+        "rowSpan": 10
       },
       "tags": [
         "2021 | 成都，中国"
@@ -225,14 +225,14 @@ window.contentOverrides = {
     {
       "id": "project-92f20947-c9b1-4a65-911b-3ab4f276ae52",
       "number": "02",
-      "title": "Morphosis",
+      "title": "Morphosis（实习）",
       "summary": "",
       "category": "实习",
       "layout": {
-        "col": 14,
+        "col": 10,
         "row": 1,
-        "colSpan": 11,
-        "rowSpan": 16
+        "colSpan": 9,
+        "rowSpan": 12
       },
       "tags": [
         "上海，中国"
@@ -241,14 +241,14 @@ window.contentOverrides = {
     {
       "id": "project-818a0bcf-e82b-4f82-8e8b-2ccfe2961ec2",
       "number": "01",
-      "title": "中国建筑西南设计研究院有限公司",
+      "title": "中国建筑西南设计研究院有限公司（实习）",
       "summary": "请填写项目说明。",
       "category": "实习",
       "layout": {
         "col": 1,
         "row": 1,
-        "colSpan": 12,
-        "rowSpan": 10
+        "colSpan": 9,
+        "rowSpan": 8
       },
       "tags": [
         "成都，中国"
@@ -261,10 +261,10 @@ window.contentOverrides = {
       "summary": "请填写项目说明。",
       "category": "创作",
       "layout": {
-        "col": 14,
+        "col": 8,
         "row": 1,
-        "colSpan": 11,
-        "rowSpan": 17
+        "colSpan": 7,
+        "rowSpan": 9
       },
       "tags": [
         "2023"
@@ -277,10 +277,10 @@ window.contentOverrides = {
       "summary": "项目类型：学术设计 / Academic Studio Design  \n地点：Harrier Meadowland, New Jersey, United States  \n年份：2026  \n建筑面积： sqm  \n导师：Marc Tsurumaki\n队友：Jungbin Sheen\n\nUrban Oxygen Bubble 位于利物浦 Albert Dock 附近，是一个椭圆形的空气净化型公共建筑。项目将城市废气收集并转化为清洁空气，使净化后的空气在中庭、绿色露台与立面系统中循环，从而改善局部城市环境。建筑由两个核心筒支撑，内部悬挂多个“气泡”体量，容纳运动、社交与休闲功能。自然通风与机械通风共同工作，结合风扇、中庭开口与集成风管，形成一个兼具环境性能与公共活动的城市休憩空间。",
       "category": "方案",
       "layout": {
-        "col": 2,
-        "row": 34,
-        "colSpan": 12,
-        "rowSpan": 13
+        "col": 1,
+        "row": 18,
+        "colSpan": 7,
+        "rowSpan": 9
       },
       "tags": [
         "2026 | 新泽西",
@@ -492,7 +492,7 @@ window.contentOverrides = {
       "方案": "方案",
       "模型": "模型",
       "创作": "创作",
-      "实习": "实习"
+      "实习": "工作"
     },
     "defaults": {
       "background": "#f0f0f0",
@@ -583,7 +583,7 @@ window.contentOverrides = {
       },
       {
         "key": "实习",
-        "label": "实习",
+        "label": "工作",
         "style": {
           "background": "#f0f0f0",
           "text": "#000000",
@@ -605,12 +605,6 @@ window.contentOverrides = {
       "x": "1",
       "y": "1",
       "w": "1",
-      "h": "0"
-    },
-    "pc:grid/project-a4d98a21-cb52-4838-bbd4-2a16e1f1ec94": {
-      "x": "1",
-      "y": "0",
-      "w": "0",
       "h": "1"
     },
     "pc:box:filter/方案": {
@@ -629,28 +623,10 @@ window.contentOverrides = {
       "x": "-878.7",
       "y": "27.5"
     },
-    "pc:grid/project-43d2b7ad-4dc8-4778-8e8d-8f776a633bc0": {
-      "x": "1",
-      "y": "1",
-      "w": "1",
-      "h": "1"
-    },
-    "pc:grid/project-ebce817d-cac8-453e-a270-e185d646a6d5": {
-      "x": "0",
-      "y": "1",
-      "w": "1",
-      "h": "0"
-    },
-    "pc:grid/project-384b9e60-791e-4dbc-85c7-07b7cb7484fb": {
-      "x": "1",
-      "y": "1",
-      "w": "0",
-      "h": "0"
-    },
     "pc:grid/project-92f20947-c9b1-4a65-911b-3ab4f276ae52": {
       "x": "0",
       "y": "1",
-      "w": "0",
+      "w": "1",
       "h": "1"
     },
     "pc:box:heroFrame": {
@@ -671,12 +647,6 @@ window.contentOverrides = {
     "pc:box:workTitle": {
       "x": "0",
       "y": "-27.5"
-    },
-    "pc:grid/project-54ea3de8-a701-4651-aacf-6063f94449be": {
-      "x": "0",
-      "y": "1",
-      "w": "0",
-      "h": "0"
     },
     "pc:role:projectTitle": {
       "fontSize": "15px"
@@ -725,8 +695,8 @@ window.contentOverrides = {
     "pc:grid/project-818a0bcf-e82b-4f82-8e8b-2ccfe2961ec2": {
       "x": "0",
       "y": "1",
-      "w": "1",
-      "h": "1"
+      "w": "0",
+      "h": "0"
     },
     "pc:item:contactEmail": {
       "fontSize": "15px",
@@ -821,18 +791,6 @@ window.contentOverrides = {
     "pc:box:contactText": {
       "x": "0",
       "y": "82.5"
-    },
-    "pc:grid/project-e8153432-fe4e-4150-9cce-dafffd2b1453": {
-      "x": "0",
-      "y": "1",
-      "w": "1",
-      "h": "1"
-    },
-    "pc:grid/project-d0ef2d14-6f5f-4ea9-9e1f-ce7307561774": {
-      "x": "0",
-      "y": "0",
-      "w": "1",
-      "h": "1"
     },
     "phone:box:ui/languageButton": {
       "w": "44",
@@ -1008,6 +966,75 @@ window.contentOverrides = {
     },
     "phone:box:cardCaption": {
       "y": "5"
+    },
+    "pc:grid/project-cd4f0e6c-a282-4ae6-bc34-b4664e862f6f": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "1"
+    },
+    "pc:grid/project-d0ef2d14-6f5f-4ea9-9e1f-ce7307561774": {
+      "x": "1",
+      "y": "1",
+      "w": "1",
+      "h": "1"
+    },
+    "pc:grid/project-ebce817d-cac8-453e-a270-e185d646a6d5": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "0"
+    },
+    "pc:grid/project-a4d98a21-cb52-4838-bbd4-2a16e1f1ec94": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "0"
+    },
+    "pc:grid/project-43d2b7ad-4dc8-4778-8e8d-8f776a633bc0": {
+      "x": "0",
+      "y": "0",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:grid/project-e8153432-fe4e-4150-9cce-dafffd2b1453": {
+      "x": "0",
+      "y": "0",
+      "w": "1",
+      "h": "0"
+    },
+    "pc:grid/project-70df7a1e-2b48-45f2-aa4e-f0d4b0c59ceb": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:grid/project-384b9e60-791e-4dbc-85c7-07b7cb7484fb": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "0"
+    },
+    "pc:grid/project-8e373c3a-a2ba-4ea1-8c6f-f3765ab7a27f": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:grid/project-f3f91767-e1a3-4c75-856f-52a43429042e": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:grid/project-54ea3de8-a701-4651-aacf-6063f94449be": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "0"
+    },
+    "pc:item:ui/resumeButton": {
+      "fontSize": "12px"
     }
   }
 };
