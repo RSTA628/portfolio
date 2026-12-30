@@ -1071,7 +1071,10 @@ function applyMediaOverrides() {
   }
   function bindLettering(){
     if (studio || !(CSS.supports("mask-image","url(x)") || CSS.supports("-webkit-mask-image","url(x)"))) return;
-    const targets=$$("#toplineLabel,#heroSlideTitle,#heroSlideMeta,#heroSlideIndex,.slide-indicator span,#workLabel,#workTitle,#aboutLabel,#aboutApproachLabel,#aboutSkillsLabel,#aboutApproach,#projectFilters .filter-button,#footerName");
+    // Use one rendering method for every number when later slides have no artwork.
+    const numbers=$$(".slide-indicator span");
+    const numbered=numbers.every(el=>labels.some(row=>row[0]===el.textContent))?numbers:[];
+    const targets=numbered.concat($$("#toplineLabel,#heroSlideTitle,#heroSlideMeta,#heroSlideIndex,#workLabel,#workTitle,#aboutLabel,#aboutApproachLabel,#aboutSkillsLabel,#aboutApproach,#projectFilters .filter-button,#footerName"));
     const range=document.createRange();
     function update(el){
       el.removeAttribute("data-lettering");
@@ -1545,6 +1548,11 @@ function applyMediaOverrides() {
         if(!el.getClientRects().length)continue;
         const pos=point(el);
         const top=el.closest(".topbar")?0:origin.y;
+        // The mobile row aligns as a group. Per-button snapping introduces uneven gaps.
+        if(narrow.matches&&el.matches(".slide-indicator")){
+          changes.push([el,0,0]);
+          continue;
+        }
         let dx=shift(pos.x-origin.x,x);
         const edge=el.dataset.heroEdge;
         if(edge==="left"||edge==="right"||edge==="center"){
