@@ -1002,8 +1002,7 @@ function applyMediaOverrides() {
       const styles=visualStyles(),prefix=deviceKey();
       const {rule}=grid48.buttonRule(styles,prefix,"normal",el);
       const r=el.getBoundingClientRect();
-      if(!rule.autoInk||rule.fillAlpha===100||!r.width||!r.height||!el.textContent.trim()||
-          (narrow.matches&&el.matches(".nav-pill"))){
+      if(!rule.autoInk||rule.fillAlpha===100||!r.width||!r.height||!el.textContent.trim()){
         el.removeAttribute("data-auto-ink");
         el.style.removeProperty("--ink-mask");
         cache.delete(el);

@@ -1221,29 +1221,6 @@ svg {
     justify-content: space-between;
   }
 
-  .nav-pills {
-    position: fixed;
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
-    z-index: 120;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px;
-    border-radius: var(--ui-radius);
-    background: rgba(249, 249, 247, 0.9);
-    box-shadow: 0 10px 42px rgba(0, 0, 0, 0.16);
-    backdrop-filter: blur(18px);
-  }
-
-  .nav-pill {
-    flex: 1;
-    min-width: 0;
-    min-height: 42px;
-    background: transparent;
-    box-shadow: none;
-  }
-
   .availability-pill {
     max-width: 210px;
   }
@@ -1829,33 +1806,42 @@ body,
 }
 
 /* 只模糊导航后方的内容，遮罩控制模糊的范围，不铺白色底。 */
-.topbar-fade {
+.topbar-fade,
+.nav-pills::before {
   --nav-blur: blur(16px);
-  --nav-mask: linear-gradient(to bottom, #000 0%, #000 calc(100% - 54px),
+  --nav-mask: linear-gradient(var(--fade-direction, to bottom), #000 0%, #000 calc(100% - 54px),
     rgb(0 0 0 / 85%) calc(100% - 41px), rgb(0 0 0 / 42%) calc(100% - 24px),
     rgb(0 0 0 / 10%) calc(100% - 10px), transparent);
-  position: fixed;
-  inset: 0 var(--edge) auto;
-  z-index: 90;
-  height: calc(var(--gy) + 86px);
   pointer-events: none;
   background: transparent;
   -webkit-backdrop-filter: var(--nav-blur);
   backdrop-filter: var(--nav-blur);
   -webkit-mask-image: var(--nav-mask);
   mask-image: var(--nav-mask);
+}
+.topbar-fade {
+  position: fixed;
+  inset: 0 var(--edge) auto;
+  z-index: 90;
+  height: calc(var(--gy) + 86px);
   opacity: 0;
   transition: opacity 200ms ease;
 }
 .is-scrolled .topbar-fade {opacity:1}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .is-scrolled .topbar-fade {background:rgb(255 255 255 / 55%)}
+  .is-scrolled .topbar-fade, .nav-pills::before {background:rgb(255 255 255 / 55%)}
 }
 
 @media (max-width: 760px) {
-  .topbar-fade {
-    height: calc(2 * var(--gy) + 86px);
-    --nav-blur: blur(12px);
+  .topbar-fade, .nav-pills::before {--nav-blur: blur(12px)}
+  .topbar-fade {height: calc(2 * var(--gy) + 86px)}
+  /* 模糊层与按钮分开，文字和边框可直接读取后方的明暗。 */
+  .nav-pills::before {
+    content: "";
+    --fade-direction: to top;
+    position: absolute;
+    inset: -62px 0 calc(-1 * var(--nav-bottom));
+    z-index: -1;
   }
 }
 
@@ -2247,8 +2233,15 @@ body,
   .topbar-tools {grid-column:2}
   .topbar-tools #availability {font-size:clamp(9px,2.75vw,12px)}
   .topbar .availability-pill:first-child {font-size:clamp(9px,2.75vw,12px);padding:6px;gap:5px}
-  .topbar .nav-pills {background:rgba(249,249,247,.9);position:fixed;inset:auto var(--edge) max(14px,env(safe-area-inset-bottom));gap:8px;display:flex;justify-content:space-between;padding:0;box-shadow:0 2px 16px #1515151a;border-radius: var(--ui-radius)}
-  .topbar .nav-pill {flex:1;width:auto;gap:8px;min-height:42px}
+  .topbar .nav-pills {
+    --nav-bottom:max(14px,env(safe-area-inset-bottom));
+    position:fixed;
+    inset:auto var(--edge) var(--nav-bottom);
+    z-index:120;
+    justify-content:space-between;
+    pointer-events:none;
+  }
+  .topbar .nav-pill {flex:1;width:auto;gap:8px;min-height:42px;pointer-events:auto}
   .showcase{--hero-base:calc(2 * var(--gy) + 50px);--hero-lift:0px;--hero-bottom:calc(9 * var(--gy) + 2px);--hero-screen:max(620px,var(--screen))}
   .showcase-ui {padding:calc(3 * var(--gy)) var(--inset)}
   .showcase-bottom{display:grid;grid-template-columns:1fr;gap:calc(3 * var(--gy));padding-top:calc(2 * var(--gy))}

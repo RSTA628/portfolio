@@ -1007,7 +1007,7 @@ window.contentOverrides = {
       "fontSize": "10px"
     },
     "phone:box:cardCaption": {
-      "y": "2"
+      "y": "5"
     }
   }
 };
