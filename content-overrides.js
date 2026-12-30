@@ -360,8 +360,7 @@ window.contentOverrides = {
       "textNavWork": "WORKS",
       "textNavAbout": "ABOUT",
       "textNavContact": "CONTACT",
-      "textPageTitle": "",
-      "__studio_0000": "{\"pc:box:heroLocation\":{\"x\":\"27.5\",\"y\":\"-27.5\"},\"pc:grid/project-c942d08d-01db-4a06-991f-f5ed0f4823be\":{\"x\":1,\"y\":1,\"w\":1,\"h\":0},\"pc:grid/project-a4d98a21-cb52-4838-bbd4-2a16e1f1ec94\":{\"x\":1,\"y\":0,\"w\":0,\"h\":1},\"pc:box:filter/方案\":{\"x\":\"-878.7\",\"y\":\"27.5\"},\"pc:box:filter/模型\":{\"x\":\"-878.7\",\"y\":\"27.5\"},\"pc:box:filter/创作\":{\"x\":\"-878.7\",\"y\":\"26.5\"},\"pc:box:filter/实习\":{\"x\":\"-878.7\",\"y\":\"27.5\"},\"pc:grid/project-43d2b7ad-4dc8-4778-8e8d-8f776a633bc0\":{\"x\":1,\"y\":1,\"w\":1,\"h\":1},\"pc:grid/project-ebce817d-cac8-453e-a270-e185d646a6d5\":{\"x\":0,\"y\":1,\"w\":1,\"h\":0},\"pc:grid/project-384b9e60-791e-4dbc-85c7-07b7cb7484fb\":{\"x\":1,\"y\":1,\"w\":0,\"h\":0},\"pc:grid/project-92f20947-c9b1-4a65-911b-3ab4f276ae52\":{\"x\":0,\"y\":1,\"w\":0,\"h\":1},\"pc:box:heroFrame\":{\"h\":\"780\",\"y\":\"-10\"},\"pc:box:heroCaption/title\":{\"x\":\"-54.9\",\"y\":\"-5\"},\"pc:box:heroCaption/meta\":{\"x\":\"-54.9\",\"y\":\"0\"},\"pc:role:slideTitle\":{\"fontSize\":\"45px\"},\"pc:box:workTitle\":{\"x\":\"0\",\"y\":\"-27.5\"},\"pc:grid/project-54ea3de8-a701-4651-aacf-6063f94449be\":{\"x\":0,\"y\":1,\"w\":0,\"h\":0},\"pc:role:projectTitle\":{\"fontSize\":\"15px\"},\"pc:role:projectTags\":{\"fontSize\":\"15px\"},\"pc:box:yearLabel\":{\"x\":\"-27.5\",\"y\":\"-27.5\"},\"pc:item:brandMark\":{\"fontWeight\":\"900\",\"fontSize\":\"21px\",\"letterSpacing\":\"2.5px\",\"lineHeight\":\"0.9\",\"fontFamily\":\"KaiTi, serif\"},\"pc:item:workTitle\":{\"fontWeight\":\"300\"},\"pc:box:aboutApproachLabel\":{\"x\":\"0\",\"y\":\"0\"},\"pc:box:aboutSkillsLabel\":{\"x\":\"0\",\"y\":\"0\"},\"pc:box:ui/resumeButton\":{\"x\":\"0\",\"y\":\"0\",\"w\":\"109.8\"},\"pc:item:aboutLead\":{\"fontSize\":\"15px\"},\"pc:box:aboutApproach\":{\"x\":\"0\",\"y\":\"0\"},\"pc:box:contactEmail\":{\"x\":\"224\",\"y\":\"1\"},\"pc:grid/project-818a0bcf-e82b-4f82-8e8b-2ccfe2961ec2\":{\"x\":0,\"y\":1,\"w\":1,\"h\":1},\"pc:item:contactEmail\":{\"fontSize\":\"15px\",\"letterSpacing\":\"0.5px\"},\"pc:box:ui/button/navWorkLabel\":{\"w\":\"82.4\",\"fontSize\":\"8.9px\",\"x\":\"0\",\"y\":\"-10\"},\"pc:box:ui/button/navAboutLabel\":{\"w\":\"82.4\",\"fontSize\":\"8.9px\",\"x\":\"27.5\",\"y\":\"-10\"},\"pc:box:ui/button/navContactLabel\":{\"w\":\"82.4\",\"fontSize\":\"8.9px\",\"x\":\"27.5\",\"y\":\"-10\"},\"pc:box:brandMark\":{\"w\":\"37.5\",\"x\":\"0\",\"y\":\"-10\",\"h\":\"37.5\"},\"pc:role:navLink\":{\"fontSize\":\"12px\"},\"pc:box:contactFrame\":{\"h\":\"660\",\"y\":\"-7\"},\"pc:ui:normal:item:navWorkLabel\":{\"strokeWidth\":\"0.5\"},\"pc:ui:normal:role:nav\":{\"strokeWidth\":\"0.5\",\"fillAlpha\":\"0\"},\"pc:ui:normal:item:brandMark\":{\"fill\":\"#f5f5f5\",\"strokeWidth\":\"0\",\"fillAlpha\":\"0\"},\"pc:ui:normal:item:availability\":{\"strokeWidth\":\"0.5\"},\"pc:ui:normal:item:languageToggle\":{\"strokeWidth\":\"0.5\",\"fill\":\"#ffffff\",\"fillAlpha\":\"0\"},\"pc:box:ui/languageButton\":{\"w\":\"54.9\",\"x\":\"-8.2\",\"y\":\"-10\",\"heroEdge\":\"right\"},\"pc:ui:normal:role:filter\":{\"strokeWidth\":\"0.5\"},\"pc:ui:hover:item:filter/实习\":{\"fill\":\"#808080\"},\"pc:ui:hover:role:filter\":{\"fill\":\"#ababab\",\"stroke\":\"#ffffff\"},\"pc:ui:hover:role:nav\":{\"fill\":\"#ababab\",\"stroke\":\"#ffffff\"},\"pc:ui:hover:item:languageToggle\":{\"fill\":\"#fc761d\"},\"pc:ui:normal:item:resumeTrigger\":{\"fill\":\"#ffffff\",\"strokeWidth\":\"0.5\"},\"pc:box:availability\":{\"x\":\"0\",\"y\":\"-10\"},\"pc:box:toplineLabel\":{\"x\":\"-27.5\",\"y\":\"-27.5\"},\"pc:box:contactText\":{\"x\":\"0\",\"y\":\"82.5\"},\"pc:grid/project-e8153432-fe4e-4150-9cce-dafffd2b1453\":{\"x\":0,\"y\":1,\"w\":1,\"h\":1},\"pc:grid/project-d0ef2d14-6f5f-4ea9-9e1f-ce7307561774\":{\"x\":0,\"y\":0,\"w\":1,\"h\":1}}"
+      "textPageTitle": ""
     },
     "heroSlides": {
       "hero-01": {
@@ -596,5 +595,244 @@ window.contentOverrides = {
         }
       }
     ]
+  },
+  "visualStyles": {
+    "pc:box:heroLocation": {
+      "x": "27.5",
+      "y": "-27.5"
+    },
+    "pc:grid/project-c942d08d-01db-4a06-991f-f5ed0f4823be": {
+      "x": "1",
+      "y": "1",
+      "w": "1",
+      "h": "0"
+    },
+    "pc:grid/project-a4d98a21-cb52-4838-bbd4-2a16e1f1ec94": {
+      "x": "1",
+      "y": "0",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:box:filter/方案": {
+      "x": "-878.7",
+      "y": "27.5"
+    },
+    "pc:box:filter/模型": {
+      "x": "-878.7",
+      "y": "27.5"
+    },
+    "pc:box:filter/创作": {
+      "x": "-878.7",
+      "y": "26.5"
+    },
+    "pc:box:filter/实习": {
+      "x": "-878.7",
+      "y": "27.5"
+    },
+    "pc:grid/project-43d2b7ad-4dc8-4778-8e8d-8f776a633bc0": {
+      "x": "1",
+      "y": "1",
+      "w": "1",
+      "h": "1"
+    },
+    "pc:grid/project-ebce817d-cac8-453e-a270-e185d646a6d5": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "0"
+    },
+    "pc:grid/project-384b9e60-791e-4dbc-85c7-07b7cb7484fb": {
+      "x": "1",
+      "y": "1",
+      "w": "0",
+      "h": "0"
+    },
+    "pc:grid/project-92f20947-c9b1-4a65-911b-3ab4f276ae52": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "1"
+    },
+    "pc:box:heroFrame": {
+      "h": "780",
+      "y": "-10"
+    },
+    "pc:box:heroCaption/title": {
+      "x": "-54.9",
+      "y": "-5"
+    },
+    "pc:box:heroCaption/meta": {
+      "x": "-54.9",
+      "y": "0"
+    },
+    "pc:role:slideTitle": {
+      "fontSize": "45px"
+    },
+    "pc:box:workTitle": {
+      "x": "0",
+      "y": "-27.5"
+    },
+    "pc:grid/project-54ea3de8-a701-4651-aacf-6063f94449be": {
+      "x": "0",
+      "y": "1",
+      "w": "0",
+      "h": "0"
+    },
+    "pc:role:projectTitle": {
+      "fontSize": "15px"
+    },
+    "pc:role:projectTags": {
+      "fontSize": "15px"
+    },
+    "pc:box:yearLabel": {
+      "x": "-27.5",
+      "y": "-27.5"
+    },
+    "pc:item:brandMark": {
+      "fontWeight": "900",
+      "fontSize": "20px",
+      "letterSpacing": "2.5px",
+      "lineHeight": "0.9",
+      "fontFamily": "KaiTi, serif"
+    },
+    "pc:item:workTitle": {
+      "fontWeight": "300"
+    },
+    "pc:box:aboutApproachLabel": {
+      "x": "0",
+      "y": "0"
+    },
+    "pc:box:aboutSkillsLabel": {
+      "x": "0",
+      "y": "0"
+    },
+    "pc:box:ui/resumeButton": {
+      "x": "0",
+      "y": "0",
+      "w": "109.8"
+    },
+    "pc:item:aboutLead": {
+      "fontSize": "15px"
+    },
+    "pc:box:aboutApproach": {
+      "x": "0",
+      "y": "0"
+    },
+    "pc:box:contactEmail": {
+      "x": "224",
+      "y": "1"
+    },
+    "pc:grid/project-818a0bcf-e82b-4f82-8e8b-2ccfe2961ec2": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "1"
+    },
+    "pc:item:contactEmail": {
+      "fontSize": "15px",
+      "letterSpacing": "0.5px"
+    },
+    "pc:box:ui/button/navWorkLabel": {
+      "w": "82.4",
+      "fontSize": "8.9px",
+      "x": "0",
+      "y": "-10"
+    },
+    "pc:box:ui/button/navAboutLabel": {
+      "w": "82.4",
+      "fontSize": "8.9px",
+      "x": "27.5",
+      "y": "-10"
+    },
+    "pc:box:ui/button/navContactLabel": {
+      "w": "82.4",
+      "fontSize": "8.9px",
+      "x": "27.5",
+      "y": "-10"
+    },
+    "pc:box:brandMark": {
+      "w": "37.5",
+      "x": "0",
+      "y": "-10",
+      "h": "37.5"
+    },
+    "pc:role:navLink": {
+      "fontSize": "12px"
+    },
+    "pc:box:contactFrame": {
+      "h": "660",
+      "y": "-7"
+    },
+    "pc:ui:normal:item:navWorkLabel": {
+      "strokeWidth": "0.5"
+    },
+    "pc:ui:normal:role:nav": {
+      "strokeWidth": "0.5",
+      "fillAlpha": "0"
+    },
+    "pc:ui:normal:item:brandMark": {
+      "fill": "#f5f5f5",
+      "strokeWidth": "0",
+      "fillAlpha": "0"
+    },
+    "pc:ui:normal:item:availability": {
+      "strokeWidth": "0.5"
+    },
+    "pc:ui:normal:item:languageToggle": {
+      "strokeWidth": "0.5",
+      "fill": "#ffffff",
+      "fillAlpha": "0"
+    },
+    "pc:box:ui/languageButton": {
+      "w": "54.9",
+      "x": "-8.2",
+      "y": "-10",
+      "heroEdge": "right"
+    },
+    "pc:ui:normal:role:filter": {
+      "strokeWidth": "0.5"
+    },
+    "pc:ui:hover:item:filter/实习": {
+      "fill": "#808080"
+    },
+    "pc:ui:hover:role:filter": {
+      "fill": "#ababab",
+      "stroke": "#ffffff"
+    },
+    "pc:ui:hover:role:nav": {
+      "fill": "#ababab",
+      "stroke": "#ffffff"
+    },
+    "pc:ui:hover:item:languageToggle": {
+      "fill": "#fc761d"
+    },
+    "pc:ui:normal:item:resumeTrigger": {
+      "fill": "#ffffff",
+      "strokeWidth": "0.5"
+    },
+    "pc:box:availability": {
+      "x": "0",
+      "y": "-10"
+    },
+    "pc:box:toplineLabel": {
+      "x": "-27.5",
+      "y": "-27.5"
+    },
+    "pc:box:contactText": {
+      "x": "0",
+      "y": "82.5"
+    },
+    "pc:grid/project-e8153432-fe4e-4150-9cce-dafffd2b1453": {
+      "x": "0",
+      "y": "1",
+      "w": "1",
+      "h": "1"
+    },
+    "pc:grid/project-d0ef2d14-6f5f-4ea9-9e1f-ce7307561774": {
+      "x": "0",
+      "y": "0",
+      "w": "1",
+      "h": "1"
+    }
   }
 };
