@@ -1031,6 +1031,58 @@ function applyMediaOverrides() {
     elements.forEach((element) => observer.observe(element));
   }
 
+  function bindMobileCoverFocus() {
+    const grid = $("#projectGrid");
+    if (!grid) return;
+    const covers = $$(".project-card__media", grid);
+    const viewport = window.visualViewport;
+    let current = null, frame = 0;
+
+    function update() {
+      frame = 0;
+      let next = null;
+      if (narrow.matches) {
+        const viewHeight = viewport?.height || innerHeight;
+        const center = (viewport?.offsetTop || 0) + viewHeight / 2;
+        // In the caption gap, favor the nearer image edge. Ignore distant covers.
+        let nearest = viewHeight * .09;
+        for (const cover of covers) {
+          if (cover.parentElement.hidden) continue;
+          const { top, bottom, height } = cover.getBoundingClientRect();
+          if (!height) continue;
+          const distance = Math.max(top - center, center - bottom, 0);
+          if (distance < nearest) {
+            nearest = distance;
+            next = cover;
+            if (!distance) break;
+          }
+        }
+      }
+      if (current === next) return;
+      current?.classList.remove("is-centered");
+      next?.classList.add("is-centered");
+      current = next;
+    }
+
+    function schedule() {
+      if (!frame && (narrow.matches || current)) frame = requestAnimationFrame(update);
+    }
+
+    // Lazy image sizing and category switches can move covers without a scroll.
+    const observer = new ResizeObserver(schedule);
+    observer.observe(grid);
+    covers.forEach(cover => observer.observe(cover));
+    grid.addEventListener("transitionend", event => {
+      if (event.propertyName === "transform" && event.target.matches(".project-card")) schedule();
+    });
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule, { passive: true });
+    narrow.addEventListener("change", schedule);
+    schedule();
+  }
+
   function bindScrollState() {
     const update=()=>document.body.classList.toggle("is-scrolled",window.scrollY>16);
     update();
@@ -1644,6 +1696,7 @@ function applyMediaOverrides() {
     bindDialog();
     bindResumeDialog();
     bindScrollState();
+    bindMobileCoverFocus();
     initReveal();
     stylePage();
     narrow.addEventListener("change",stylePage);

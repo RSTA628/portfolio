@@ -705,10 +705,22 @@ svg {
   transition: transform 1200ms var(--ease-out);
 }
 
-.project-card:focus-visible,
-.project-card:active {
-  --cover-filter: none;
-  --cover-transform: scale(1.015);
+@media (max-width: 760px) {
+  .project-card__media {
+    transition-duration: 420ms;
+  }
+
+  .project-card__media.is-centered {
+    --cover-filter: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .project-card:focus-visible,
+  .project-card:active {
+    --cover-filter: none;
+    --cover-transform: scale(1.015);
+  }
 }
 
 .project-card__overlay {
@@ -730,7 +742,7 @@ svg {
   text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
 }
 
-@media (hover: hover) {
+@media (min-width: 761px) and (hover: hover) {
   .project-card:hover {
     --cover-filter: none;
     --cover-transform: scale(1.015);
