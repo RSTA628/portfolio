@@ -683,6 +683,8 @@ svg {
   aspect-ratio: 10 / 5.6;
   border-radius: var(--ui-radius);
   isolation: isolate;
+  filter: var(--cover-filter, grayscale(1) contrast(var(--cover-contrast, 1)) brightness(var(--cover-brightness, 1)));
+  transition: filter 1200ms var(--ease-out);
 }
 
 .project-card[data-layout="2"] .project-card__media {
@@ -699,7 +701,14 @@ svg {
 
 .project-card__media .media-shape,
 .project-card__media.has-image img {
+  transform: var(--cover-transform, none);
   transition: transform 1200ms var(--ease-out);
+}
+
+.project-card:focus-visible,
+.project-card:active {
+  --cover-filter: none;
+  --cover-transform: scale(1.015);
 }
 
 .project-card__overlay {
@@ -722,9 +731,9 @@ svg {
 }
 
 @media (hover: hover) {
-  .project-card:hover .project-card__media .media-shape,
-  .project-card:hover .project-card__media.has-image img {
-    transform: scale(1.015);
+  .project-card:hover {
+    --cover-filter: none;
+    --cover-transform: scale(1.015);
   }
 
   .project-card:hover .project-card__overlay {

@@ -699,6 +699,50 @@ function applyMediaOverrides() {
   let activeCategory = null;
   let lastFocusedElement = null;
 
+  // Sample each cover once on load, independently of the card's size and position.
+  function balanceCover(image, media) {
+    const sample = document.createElement("canvas");
+    sample.width = sample.height = 48;
+    const ctx = sample.getContext("2d");
+    if (!ctx) return;
+    let pixels;
+    try {
+      ctx.drawImage(image, 0, 0, sample.width, sample.height);
+      pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
+    } catch {
+      // An unreadable external image still gets the basic grayscale filter.
+      return;
+    }
+
+    let sum = 0, squares = 0, weight = 0, peak = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const gray = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+      const alpha = pixels[i + 3] / 255;
+      sum += gray * alpha;
+      squares += gray * gray * alpha;
+      weight += alpha;
+      if (alpha > .5) peak = Math.max(peak, gray);
+    }
+    if (!weight) return;
+    const mean = sum / weight;
+    const spread = Math.sqrt(Math.max(0, squares / weight - mean * mean));
+    const limit = (n, low, high) => Math.max(low, Math.min(n, high));
+
+    // Aim for moderate contrast, easing off in dark scenes to open up shadows.
+    const baseContrast = limit(1 + (50 - spread) * .011, .82, 1.4);
+    const dark = limit((125 - mean) / 70, 0, 1);
+    const contrast = baseContrast + (.74 - baseContrast) * dark;
+    // CSS contrast pivots at 50% gray. Retain some of each scene's original light.
+    const adjustedMean = 127.5 + (mean - 127.5) * contrast;
+    const target = 130 + (mean - 130) * .3;
+    // Protect highlights when brightening darker images.
+    const white = 127.5 + (peak - 127.5) * contrast;
+    const maxBrightness = limit(255 / white, 1, 1.15);
+    const brightness = limit(target / adjustedMean, .84, maxBrightness);
+    media.style.setProperty("--cover-contrast", contrast.toFixed(3));
+    media.style.setProperty("--cover-brightness", brightness.toFixed(3));
+  }
+
   function createProjectCard(project, index) {
     const card = document.createElement("button");
     card.type = "button";
@@ -721,6 +765,7 @@ function applyMediaOverrides() {
         const rows=Math.round(grid.clientWidth*ratio/x);
         media.style.setProperty("--mobile-photo",(x*rows)+"px");
       };
+      cover.addEventListener("load", () => balanceCover(cover, media));
       cover.addEventListener("load",sizeCover);
       window.addEventListener("resize",sizeCover,{passive:true});
       if(cover.complete)sizeCover();
